@@ -1,7 +1,7 @@
 # 01 - Inventory
 
 CyberRange is a single-file Flask application (`app.py`) backed by SQLite.
-This document lists every route, asset, actor, data store and trust boundary.
+This document lists every route, asset, process, actor, data store and trust boundary.
 Member 2 uses it to build the Level 1 DFD.
 
 ## 1. Actors
@@ -38,7 +38,21 @@ Member 2 uses it to build the Level 1 DFD.
 | GET | `/api/challenge/<cid>` | Yes | None | cid (URL) | challenges | JSON |
 | GET | `/api/team/<tid>/activity` | Yes | None | tid (URL) | submissions, users | JSON |
 
-## 3. Assets
+## 3. Processes
+
+| Process | Routes | Purpose |
+|---|---|---|
+| Authentication | /register, /login, /logout, / | Account and session management |
+| Challenges | /dashboard, /competition/<cid>, /challenge/<id> | Browse competitions and challenges |
+| Submissions | /submit/<id> | Submit and validate flags |
+| Teams | /leaderboard/<cid>, /team/<id>, /team/join | Team management and scoring |
+| Profile | /profile | Update account information |
+| Files | /challenge-file/<filename> | Download challenge files |
+| Search | /search | Search challenges |
+| Manage | /manage, /manage/new, /manage/announcement | Challenge and announcement management |
+| API | /api/me, /api/challenge/<cid>, /api/team/<tid>/activity | Expose application data |
+
+## 4. Assets
 
 | Asset | Where it lives |
 |---|---|
@@ -55,25 +69,32 @@ Member 2 uses it to build the Level 1 DFD.
 | SQLite database file | `instance/cyberrange.sqlite` |
 | `SECRET_KEY` | `app.config["SECRET_KEY"]` in `app.py` |
 
-## 4. Data stores
+## 5. Data stores
 
 1. SQLite database: `instance/cyberrange.sqlite`. Tables: users, teams, members, competitions, challenges, submissions, solves, announcements.
 2. File storage: `instance/uploads/`.
 3. Session cookie (client side, signed with `SECRET_KEY`).
 
-## 5. Trust boundaries
+## 6. Trust boundaries
 
 1. **Browser and Flask:** every form field, URL parameter, query string, uploaded file and cookie comes from the user and is untrusted input.
 2. **Flask and SQLite:** all queries run from `app.py` through `db()`.
 3. **Flask and the file system:** uploads are written to, and downloads read from, `instance/uploads/`.
 4. **Role boundary:** anonymous, player, and author/admin. Login is checked by `login_required`; roles are checked by `role_required` (reads the role from the database).
 
-## 6. Notes on how access control works today
+## 7. Notes on how access control works today
 
 - `login_required` only checks that `session["user_id"]` exists.
 - `role_required` reads the user's role from the database, not from the session.
 - Only `/manage`, `/manage/new` and `/manage/announcement` use `role_required`. Every other route needs login only.
-- The `/api/*` routes and `/team/<id>` take an ID from the URL.
+- /api/challenge/<cid>, /api/team/<tid>/activity, and /team/<id> take an ID from the URL. /api/me uses the logged-in user from the session instead.
 - `/profile` accepts a `role` field in the form.
 - Pages are built by `page()` and the `LAYOUT` string with `render_template_string`.
 - The app starts with `debug=True` in the `__main__` block.
+- `/api/challenge/<cid>` returns the entire challenge row,
+  including flag_hash and hint.
+- `/challenge-file/<filename>` joins the supplied filename
+  to the uploads directory without validating that the
+  resulting path stays inside that directory.
+- `/logout` removes only session["user_id"]; other session
+  values, including session["role"], remain.
