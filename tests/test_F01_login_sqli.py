@@ -7,7 +7,7 @@ def test_login_sql_injection_payload_does_not_authenticate(client):
         "/login",
         data={
             "identity": "' OR 1=1 --",
-            "password": "wrong-password",
+            "password": "AdminPass!2026",
         },
         follow_redirects=True,
     )
