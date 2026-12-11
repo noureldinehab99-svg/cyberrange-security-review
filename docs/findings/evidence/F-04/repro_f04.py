@@ -1,8 +1,14 @@
 """Harmless local reproduction for F-04 (path traversal on download and upload).
 
-Run from the repository root:   python docs/findings/evidence/F-04/repro_f04.py
+Run from the repository root: python docs/findings/evidence/F-04/repro_f04.py
 It uses a temporary folder, so it never touches your real database or uploads.
-Save the output as F-04-before.txt (vulnerable code) and F-04-after.txt (fixed code).
+
+The committed regression-test evidence is available in:
+- docs/findings/evidence/F-04/F-04-test-before.txt
+- docs/findings/evidence/F-04/F-04-test-after.txt
+
+This script demonstrates the vulnerability and its remediation.
+Its console output is not stored separately in the repository.
 """
 import io
 import os
