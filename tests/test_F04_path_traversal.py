@@ -1,6 +1,6 @@
 """F-04: user-controlled file names must never reach outside instance/uploads."""
 import io
-
+import os
 import pytest
 from conftest import login_as
 
@@ -81,3 +81,15 @@ def test_same_filename_does_not_overwrite_existing_file(client, uploads):
 def test_upload_size_limit_is_configured(app):
     limit = app.config.get("MAX_CONTENT_LENGTH")
     assert limit is not None and limit <= 50 * 1024 * 1024
+
+
+def test_symlink_inside_uploads_pointing_outside_is_rejected(client, uploads, tmp_path):
+    link = uploads / "link.txt"
+    try:
+        os.symlink(tmp_path / "secret.txt", link)
+    except (OSError, NotImplementedError):
+        pytest.skip("symlinks are not available on this system")
+    login_as(client, "maya")
+    r = client.get("/challenge-file/link.txt")
+    assert r.status_code == 404
+    assert b"TOP-SECRET-OUTSIDE-UPLOADS" not in r.data

@@ -251,8 +251,16 @@ def profile():
 @login_required
 def challenge_file(filename):
     path = safe_join(app.config["UPLOAD_FOLDER"], filename)  # F-04: None if it escapes the folder
-    if path is None or not os.path.isfile(path): abort(404)
-    return send_file(path,as_attachment=True)
+    if path is None: abort(404)
+    # F-04: resolve symlinks, then make sure the real file is still inside the real uploads folder
+    root = os.path.realpath(app.config["UPLOAD_FOLDER"])
+    real = os.path.realpath(path)
+    try:
+        inside = os.path.commonpath([root, real]) == root
+    except ValueError:  # e.g. different drives on Windows
+        inside = False
+    if not inside or not os.path.isfile(real): abort(404)
+    return send_file(real, as_attachment=True, download_name=os.path.basename(path))
 
 @app.route("/search")
 @login_required
