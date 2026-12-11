@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-11T23:04:01+00:00",
+  "base": "96ef371^1",
+  "head": "96ef371",
+  "changed_files": {
+    "app.py": [
+      [
+        241,
+        241
+      ],
+      [
+        246,
+        246
+      ]
+    ],
+    "tests/test_F03_role_escalation.py": [
+      [
+        1,
+        6
+      ]
+    ]
+  },
+  "findings": [
+    {
+      "id": "SA-001",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_F03_role_escalation.py",
+      "line_start": 6,
+      "line_end": 6,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "client.post(\"/profile\", data={\"email\": \"maya@cyberrange.local\", \"role\": \"admin\"})\n    assert client.get(\"/manage\").status_code == 403",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    }
+  ],
+  "scanner_statuses": [
+    {
+      "name": "bandit",
+      "status": "ok",
+      "message": "scanned 2 file(s)"
+    },
+    {
+      "name": "pip-audit",
+      "status": "ok",
+      "message": "not run: requirements.txt not changed"
+    }
+  ],
+  "not_scanned": [
+    {
+      "tool": "pip-audit",
+      "target": "requirements.txt",
+      "reason": "requirements.txt not changed"
+    }
+  ]
+}
