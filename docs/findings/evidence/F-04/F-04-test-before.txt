@@ -1,0 +1,222 @@
+.FFFFF.FFFFFFF                                                           [100%]
+================================== FAILURES ===================================
+___ test_download_path_traversal_is_rejected[/challenge-file/../secret.txt] ___
+
+client = <FlaskClient <Flask 'app'>>
+uploads = WindowsPath('C:/Users/JETT/AppData/Local/Temp/pytest-of-JETT/pytest-5/test_download_path_traversal_i0/uploads')
+url = '/challenge-file/../secret.txt'
+
+    @pytest.mark.parametrize("url", [
+        "/challenge-file/../secret.txt",
+        "/challenge-file/%2e%2e/secret.txt",
+        "/challenge-file/..%2fsecret.txt",
+        "/challenge-file/sub/../../secret.txt",
+        "/challenge-file/../test.sqlite",  # the application database
+    ])
+    def test_download_path_traversal_is_rejected(client, uploads, url):
+        login_as(client, "maya")
+        r = client.get(url)
+>       assert r.status_code in (400, 404)
+E       assert 200 in (400, 404)
+E        +  where 200 = <WrapperTestResponse streamed [200 OK]>.status_code
+
+tests\test_F04_path_traversal.py:47: AssertionError
+_ test_download_path_traversal_is_rejected[/challenge-file/%2e%2e/secret.txt] _
+
+client = <FlaskClient <Flask 'app'>>
+uploads = WindowsPath('C:/Users/JETT/AppData/Local/Temp/pytest-of-JETT/pytest-5/test_download_path_traversal_i1/uploads')
+url = '/challenge-file/%2e%2e/secret.txt'
+
+    @pytest.mark.parametrize("url", [
+        "/challenge-file/../secret.txt",
+        "/challenge-file/%2e%2e/secret.txt",
+        "/challenge-file/..%2fsecret.txt",
+        "/challenge-file/sub/../../secret.txt",
+        "/challenge-file/../test.sqlite",  # the application database
+    ])
+    def test_download_path_traversal_is_rejected(client, uploads, url):
+        login_as(client, "maya")
+        r = client.get(url)
+>       assert r.status_code in (400, 404)
+E       assert 200 in (400, 404)
+E        +  where 200 = <WrapperTestResponse streamed [200 OK]>.status_code
+
+tests\test_F04_path_traversal.py:47: AssertionError
+__ test_download_path_traversal_is_rejected[/challenge-file/..%2fsecret.txt] __
+
+client = <FlaskClient <Flask 'app'>>
+uploads = WindowsPath('C:/Users/JETT/AppData/Local/Temp/pytest-of-JETT/pytest-5/test_download_path_traversal_i2/uploads')
+url = '/challenge-file/..%2fsecret.txt'
+
+    @pytest.mark.parametrize("url", [
+        "/challenge-file/../secret.txt",
+        "/challenge-file/%2e%2e/secret.txt",
+        "/challenge-file/..%2fsecret.txt",
+        "/challenge-file/sub/../../secret.txt",
+        "/challenge-file/../test.sqlite",  # the application database
+    ])
+    def test_download_path_traversal_is_rejected(client, uploads, url):
+        login_as(client, "maya")
+        r = client.get(url)
+>       assert r.status_code in (400, 404)
+E       assert 200 in (400, 404)
+E        +  where 200 = <WrapperTestResponse streamed [200 OK]>.status_code
+
+tests\test_F04_path_traversal.py:47: AssertionError
+_ test_download_path_traversal_is_rejected[/challenge-file/sub/../../secret.txt] _
+
+client = <FlaskClient <Flask 'app'>>
+uploads = WindowsPath('C:/Users/JETT/AppData/Local/Temp/pytest-of-JETT/pytest-5/test_download_path_traversal_i3/uploads')
+url = '/challenge-file/sub/../../secret.txt'
+
+    @pytest.mark.parametrize("url", [
+        "/challenge-file/../secret.txt",
+        "/challenge-file/%2e%2e/secret.txt",
+        "/challenge-file/..%2fsecret.txt",
+        "/challenge-file/sub/../../secret.txt",
+        "/challenge-file/../test.sqlite",  # the application database
+    ])
+    def test_download_path_traversal_is_rejected(client, uploads, url):
+        login_as(client, "maya")
+        r = client.get(url)
+>       assert r.status_code in (400, 404)
+E       assert 200 in (400, 404)
+E        +  where 200 = <WrapperTestResponse streamed [200 OK]>.status_code
+
+tests\test_F04_path_traversal.py:47: AssertionError
+__ test_download_path_traversal_is_rejected[/challenge-file/../test.sqlite] ___
+
+client = <FlaskClient <Flask 'app'>>
+uploads = WindowsPath('C:/Users/JETT/AppData/Local/Temp/pytest-of-JETT/pytest-5/test_download_path_traversal_i4/uploads')
+url = '/challenge-file/../test.sqlite'
+
+    @pytest.mark.parametrize("url", [
+        "/challenge-file/../secret.txt",
+        "/challenge-file/%2e%2e/secret.txt",
+        "/challenge-file/..%2fsecret.txt",
+        "/challenge-file/sub/../../secret.txt",
+        "/challenge-file/../test.sqlite",  # the application database
+    ])
+    def test_download_path_traversal_is_rejected(client, uploads, url):
+        login_as(client, "maya")
+        r = client.get(url)
+>       assert r.status_code in (400, 404)
+E       assert 200 in (400, 404)
+E        +  where 200 = <WrapperTestResponse streamed [200 OK]>.status_code
+
+tests\test_F04_path_traversal.py:47: AssertionError
+______________ test_upload_filename_cannot_escape_upload_folder _______________
+
+client = <FlaskClient <Flask 'app'>>
+uploads = WindowsPath('C:/Users/JETT/AppData/Local/Temp/pytest-of-JETT/pytest-5/test_upload_filename_cannot_es0/uploads')
+tmp_path = WindowsPath('C:/Users/JETT/AppData/Local/Temp/pytest-of-JETT/pytest-5/test_upload_filename_cannot_es0')
+
+    def test_upload_filename_cannot_escape_upload_folder(client, uploads, tmp_path):
+        login_as(client, "sara")  # author
+        r = _create_challenge(client, "../pwned.txt")
+        assert r.status_code == 302
+>       assert not (tmp_path / "pwned.txt").exists()          # nothing written outside
+E       AssertionError: assert not True
+E        +  where True = exists()
+E        +    where exists = (WindowsPath('C:/Users/JETT/AppData/Local/Temp/pytest-of-JETT/pytest-5/test_upload_filename_cannot_es0') / 'pwned.txt').exists
+
+tests\test_F04_path_traversal.py:62: AssertionError
+___________ test_upload_with_disallowed_type_is_rejected[shell.php] ___________
+
+client = <FlaskClient <Flask 'app'>>
+uploads = WindowsPath('C:/Users/JETT/AppData/Local/Temp/pytest-of-JETT/pytest-5/test_upload_with_disallowed_ty0/uploads')
+name = 'shell.php'
+
+    @pytest.mark.parametrize("name", ["shell.php", "page.html", "noextension", "evil.svg"])
+    def test_upload_with_disallowed_type_is_rejected(client, uploads, name):
+        login_as(client, "sara")
+        r = _create_challenge(client, name)
+>       assert r.status_code == 400
+E       assert 302 == 400
+E        +  where 302 = <WrapperTestResponse streamed [302 FOUND]>.status_code
+
+tests\test_F04_path_traversal.py:71: AssertionError
+___________ test_upload_with_disallowed_type_is_rejected[page.html] ___________
+
+client = <FlaskClient <Flask 'app'>>
+uploads = WindowsPath('C:/Users/JETT/AppData/Local/Temp/pytest-of-JETT/pytest-5/test_upload_with_disallowed_ty1/uploads')
+name = 'page.html'
+
+    @pytest.mark.parametrize("name", ["shell.php", "page.html", "noextension", "evil.svg"])
+    def test_upload_with_disallowed_type_is_rejected(client, uploads, name):
+        login_as(client, "sara")
+        r = _create_challenge(client, name)
+>       assert r.status_code == 400
+E       assert 302 == 400
+E        +  where 302 = <WrapperTestResponse streamed [302 FOUND]>.status_code
+
+tests\test_F04_path_traversal.py:71: AssertionError
+__________ test_upload_with_disallowed_type_is_rejected[noextension] __________
+
+client = <FlaskClient <Flask 'app'>>
+uploads = WindowsPath('C:/Users/JETT/AppData/Local/Temp/pytest-of-JETT/pytest-5/test_upload_with_disallowed_ty2/uploads')
+name = 'noextension'
+
+    @pytest.mark.parametrize("name", ["shell.php", "page.html", "noextension", "evil.svg"])
+    def test_upload_with_disallowed_type_is_rejected(client, uploads, name):
+        login_as(client, "sara")
+        r = _create_challenge(client, name)
+>       assert r.status_code == 400
+E       assert 302 == 400
+E        +  where 302 = <WrapperTestResponse streamed [302 FOUND]>.status_code
+
+tests\test_F04_path_traversal.py:71: AssertionError
+___________ test_upload_with_disallowed_type_is_rejected[evil.svg] ____________
+
+client = <FlaskClient <Flask 'app'>>
+uploads = WindowsPath('C:/Users/JETT/AppData/Local/Temp/pytest-of-JETT/pytest-5/test_upload_with_disallowed_ty3/uploads')
+name = 'evil.svg'
+
+    @pytest.mark.parametrize("name", ["shell.php", "page.html", "noextension", "evil.svg"])
+    def test_upload_with_disallowed_type_is_rejected(client, uploads, name):
+        login_as(client, "sara")
+        r = _create_challenge(client, name)
+>       assert r.status_code == 400
+E       assert 302 == 400
+E        +  where 302 = <WrapperTestResponse streamed [302 FOUND]>.status_code
+
+tests\test_F04_path_traversal.py:71: AssertionError
+_____________ test_same_filename_does_not_overwrite_existing_file _____________
+
+client = <FlaskClient <Flask 'app'>>
+uploads = WindowsPath('C:/Users/JETT/AppData/Local/Temp/pytest-of-JETT/pytest-5/test_same_filename_does_not_ov0/uploads')
+
+    def test_same_filename_does_not_overwrite_existing_file(client, uploads):
+        login_as(client, "sara")
+        _create_challenge(client, "ok.txt", b"attacker replacement")
+>       assert (uploads / "ok.txt").read_text() == "hello challenge file"
+E       AssertionError: assert 'attacker replacement' == 'hello challenge file'
+E         
+E         - hello challenge file
+E         + attacker replacement
+
+tests\test_F04_path_traversal.py:78: AssertionError
+____________________ test_upload_size_limit_is_configured _____________________
+
+app = <Flask 'app'>
+
+    def test_upload_size_limit_is_configured(app):
+        limit = app.config.get("MAX_CONTENT_LENGTH")
+>       assert limit is not None and limit <= 50 * 1024 * 1024
+E       assert (None is not None)
+
+tests\test_F04_path_traversal.py:83: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_F04_path_traversal.py::test_download_path_traversal_is_rejected[/challenge-file/../secret.txt]
+FAILED tests/test_F04_path_traversal.py::test_download_path_traversal_is_rejected[/challenge-file/%2e%2e/secret.txt]
+FAILED tests/test_F04_path_traversal.py::test_download_path_traversal_is_rejected[/challenge-file/..%2fsecret.txt]
+FAILED tests/test_F04_path_traversal.py::test_download_path_traversal_is_rejected[/challenge-file/sub/../../secret.txt]
+FAILED tests/test_F04_path_traversal.py::test_download_path_traversal_is_rejected[/challenge-file/../test.sqlite]
+FAILED tests/test_F04_path_traversal.py::test_upload_filename_cannot_escape_upload_folder
+FAILED tests/test_F04_path_traversal.py::test_upload_with_disallowed_type_is_rejected[shell.php]
+FAILED tests/test_F04_path_traversal.py::test_upload_with_disallowed_type_is_rejected[page.html]
+FAILED tests/test_F04_path_traversal.py::test_upload_with_disallowed_type_is_rejected[noextension]
+FAILED tests/test_F04_path_traversal.py::test_upload_with_disallowed_type_is_rejected[evil.svg]
+FAILED tests/test_F04_path_traversal.py::test_same_filename_does_not_overwrite_existing_file
+FAILED tests/test_F04_path_traversal.py::test_upload_size_limit_is_configured
+12 failed, 2 passed in 10.76s

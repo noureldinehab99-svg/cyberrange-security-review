@@ -1,14 +1,16 @@
-import os, sqlite3
+import os, sqlite3, uuid
 from functools import wraps
 from flask import Flask, g, request, session, redirect, url_for, flash, jsonify, abort, send_file, render_template_string, current_app
 from werkzeug.security import generate_password_hash, check_password_hash
-
+from werkzeug.utils import secure_filename, safe_join
 app = Flask(__name__)
 app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY")
 if not app.config["SECRET_KEY"]:
     raise RuntimeError("SECRET_KEY environment variable must be set.")
 app.config["DATABASE"] = os.path.join(app.root_path, "instance", "cyberrange.sqlite")
 app.config["UPLOAD_FOLDER"] = os.path.join(app.root_path, "instance", "uploads")
+app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024  # F-04: 10 MB upload limit
+ALLOWED_EXTENSIONS = {"txt", "zip", "png", "jpg", "jpeg", "pdf", "pcap", "bin", "7z", "gz"}
 os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
 
 LAYOUT = """
@@ -248,8 +250,8 @@ def profile():
 @app.route("/challenge-file/<path:filename>")
 @login_required
 def challenge_file(filename):
-    path=os.path.join(app.config["UPLOAD_FOLDER"],filename)
-    if not os.path.exists(path): abort(404)
+    path = safe_join(app.config["UPLOAD_FOLDER"], filename)  # F-04: None if it escapes the folder
+    if path is None or not os.path.isfile(path): abort(404)
     return send_file(path,as_attachment=True)
 
 @app.route("/search")
@@ -274,8 +276,11 @@ def new_challenge():
     if request.method=="POST":
         f=request.files.get("file"); filename=None
         if f and f.filename:
-            filename=f.filename
-            f.save(os.path.join(app.config["UPLOAD_FOLDER"],filename))
+            safe = secure_filename(f.filename)  # F-04: strip any path components
+            if "." not in safe or safe.rsplit(".", 1)[1].lower() not in ALLOWED_EXTENSIONS:
+                abort(400)
+            filename = uuid.uuid4().hex[:8] + "_" + safe  # F-04: never overwrite existing files
+            f.save(os.path.join(app.config["UPLOAD_FOLDER"], filename))
         db().execute("""INSERT INTO challenges(competition_id,title,category,description,points,flag_hash,hint,file_name,is_published)
           VALUES(1,?,?,?,?,?,?,?,1)""",
           (request.form.get("title"),request.form.get("category"),request.form.get("description"),
