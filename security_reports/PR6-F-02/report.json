@@ -1,0 +1,213 @@
+{
+  "summary": {
+    "total": 7,
+    "suppressed": 0,
+    "pending_review": 7,
+    "by_verdict": {
+      "actionable": 0,
+      "needs_review": 0,
+      "likely_false_positive": 7
+    },
+    "not_scanned": [
+      {
+        "tool": "pip-audit",
+        "target": "requirements.txt",
+        "reason": "requirements.txt not changed"
+      }
+    ]
+  },
+  "meta": {
+    "base": "266db73",
+    "head": "405929d",
+    "generated_at": "2026-12-12T20:42:29+00:00"
+  },
+  "scanner_statuses": [
+    {
+      "name": "bandit",
+      "status": "ok",
+      "message": "scanned 2 file(s)"
+    },
+    {
+      "name": "pip-audit",
+      "status": "ok",
+      "message": "not run: requirements.txt not changed"
+    }
+  ],
+  "findings": [
+    {
+      "id": "SA-001",
+      "tool": "bandit",
+      "rule_id": "B404",
+      "title": "blacklist",
+      "file": "tests/test_F02_session_secret.py",
+      "line_start": 2,
+      "line_end": 2,
+      "severity": "low",
+      "confidence": "low",
+      "cwe": "CWE-78",
+      "message": "Consider possible security implications associated with the subprocess module.",
+      "snippet": "import os\nimport subprocess\nimport sys",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "likely_false_positive",
+      "evidence": "The finding is in test-only code; confirm it is not shipped in production.\nSeverity rationale: Context indicates the reported pattern is likely safe, so impact is rated low pending human confirmation.\nConfidence rationale: The contextual evidence supports a likely false-positive verdict, not a confirmed vulnerability.",
+      "stride": "Elevation of Privilege",
+      "status": "pending",
+      "stride_reason": "OS command injection can execute attacker-selected commands with the application's privileges.",
+      "potential_impact": "An attacker may execute operating-system commands with the privileges of the application process.",
+      "recommended_remediation": "Avoid shell=True; pass a fixed executable and argument list, validate arguments, and apply least privilege.",
+      "context": "import os\nimport subprocess\nimport sys\nfrom pathlib import Path\n\nfrom flask import Flask\n"
+    },
+    {
+      "id": "SA-002",
+      "tool": "bandit",
+      "rule_id": "B105",
+      "title": "hardcoded password string",
+      "file": "tests/test_F02_session_secret.py",
+      "line_start": 8,
+      "line_end": 8,
+      "severity": "low",
+      "confidence": "low",
+      "cwe": "CWE-259",
+      "message": "Possible hardcoded password: 'cyberrange-dev-secret-change-me'",
+      "snippet": "OLD_SECRET_KEY = \"cyberrange-dev-secret-change-me\"",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "likely_false_positive",
+      "evidence": "The finding is in test-only code; confirm it is not shipped in production.\nSeverity rationale: Context indicates the reported pattern is likely safe, so impact is rated low pending human confirmation.\nConfidence rationale: The contextual evidence supports a likely false-positive verdict, not a confirmed vulnerability.",
+      "stride": "Information Disclosure",
+      "status": "pending",
+      "stride_reason": "A hard-coded password or secret can expose protected data or access.",
+      "potential_impact": "Credentials may be recovered from source code and reused to access protected systems or data.",
+      "recommended_remediation": "Remove the literal secret, rotate it, and load secrets from environment variables or a secret manager.",
+      "context": "import sys\nfrom pathlib import Path\n\nfrom flask import Flask\n\nOLD_SECRET_KEY = \"cyberrange-dev-secret-change-me\"\n\n\ndef test_forged_session_signed_with_old_secret_is_rejected(client):\n    attacker_app = Flask(__name__)\n    attacker_app.config[\"SECRET_KEY\"] = OLD_SECRET_KEY"
+    },
+    {
+      "id": "SA-003",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_F02_session_secret.py",
+      "line_start": 24,
+      "line_end": 24,
+      "severity": "low",
+      "confidence": "low",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "assert response.status_code == 302\n    assert response.location.endswith(\"/login\")",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "likely_false_positive",
+      "evidence": "The finding is in test-only code; confirm it is not shipped in production.\nSeverity rationale: Context indicates the reported pattern is likely safe, so impact is rated low pending human confirmation.\nConfidence rationale: The contextual evidence supports a likely false-positive verdict, not a confirmed vulnerability.",
+      "stride": "Unmapped",
+      "status": "pending",
+      "stride_reason": "No reliable STRIDE category can be assigned from the available finding evidence.",
+      "potential_impact": "The impact cannot be determined from the available evidence and requires human review.",
+      "recommended_remediation": "Have a reviewer inspect the source context and determine a weakness-specific remediation before release.",
+      "context": "\n    client.set_cookie(\"session\", forged_cookie)\n\n    response = client.get(\"/dashboard\", follow_redirects=False)\n\n    assert response.status_code == 302\n    assert response.location.endswith(\"/login\")\n\n\ndef test_app_refuses_to_start_without_secret_key():\n    env = os.environ.copy()"
+    },
+    {
+      "id": "SA-004",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_F02_session_secret.py",
+      "line_start": 25,
+      "line_end": 25,
+      "severity": "low",
+      "confidence": "low",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "assert response.status_code == 302\n    assert response.location.endswith(\"/login\")",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "likely_false_positive",
+      "evidence": "The finding is in test-only code; confirm it is not shipped in production.\nSeverity rationale: Context indicates the reported pattern is likely safe, so impact is rated low pending human confirmation.\nConfidence rationale: The contextual evidence supports a likely false-positive verdict, not a confirmed vulnerability.",
+      "stride": "Unmapped",
+      "status": "pending",
+      "stride_reason": "No reliable STRIDE category can be assigned from the available finding evidence.",
+      "potential_impact": "The impact cannot be determined from the available evidence and requires human review.",
+      "recommended_remediation": "Have a reviewer inspect the source context and determine a weakness-specific remediation before release.",
+      "context": "    client.set_cookie(\"session\", forged_cookie)\n\n    response = client.get(\"/dashboard\", follow_redirects=False)\n\n    assert response.status_code == 302\n    assert response.location.endswith(\"/login\")\n\n\ndef test_app_refuses_to_start_without_secret_key():\n    env = os.environ.copy()\n    env.pop(\"SECRET_KEY\", None)"
+    },
+    {
+      "id": "SA-005",
+      "tool": "bandit",
+      "rule_id": "B603",
+      "title": "subprocess without shell equals true",
+      "file": "tests/test_F02_session_secret.py",
+      "line_start": 34,
+      "line_end": 41,
+      "severity": "low",
+      "confidence": "low",
+      "cwe": "CWE-78",
+      "message": "subprocess call - check for execution of untrusted input.",
+      "snippet": "result = subprocess.run(\n        [sys.executable, \"-c\", \"import app\"],\n        cwd=project_root,\n        env=env,\n        capture_output=True,\n        text=True,\n        check=False,\n    )",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "likely_false_positive",
+      "evidence": "The finding is in test-only code; confirm it is not shipped in production.\nSeverity rationale: Context indicates the reported pattern is likely safe, so impact is rated low pending human confirmation.\nConfidence rationale: The contextual evidence supports a likely false-positive verdict, not a confirmed vulnerability.",
+      "stride": "Elevation of Privilege",
+      "status": "pending",
+      "stride_reason": "OS command injection can execute attacker-selected commands with the application's privileges.",
+      "potential_impact": "An attacker may execute operating-system commands with the privileges of the application process.",
+      "recommended_remediation": "Avoid shell=True; pass a fixed executable and argument list, validate arguments, and apply least privilege.",
+      "context": "    env = os.environ.copy()\n    env.pop(\"SECRET_KEY\", None)\n\n    project_root = Path(__file__).resolve().parents[1]\n\n    result = subprocess.run(\n        [sys.executable, \"-c\", \"import app\"],\n        cwd=project_root,\n        env=env,\n        capture_output=True,\n        text=True,"
+    },
+    {
+      "id": "SA-006",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_F02_session_secret.py",
+      "line_start": 43,
+      "line_end": 43,
+      "severity": "low",
+      "confidence": "low",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "assert result.returncode != 0\n    assert \"SECRET_KEY environment variable must be set.\" in result.stderr",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "likely_false_positive",
+      "evidence": "The finding is in test-only code; confirm it is not shipped in production.\nSeverity rationale: Context indicates the reported pattern is likely safe, so impact is rated low pending human confirmation.\nConfidence rationale: The contextual evidence supports a likely false-positive verdict, not a confirmed vulnerability.",
+      "stride": "Unmapped",
+      "status": "pending",
+      "stride_reason": "No reliable STRIDE category can be assigned from the available finding evidence.",
+      "potential_impact": "The impact cannot be determined from the available evidence and requires human review.",
+      "recommended_remediation": "Have a reviewer inspect the source context and determine a weakness-specific remediation before release.",
+      "context": "        capture_output=True,\n        text=True,\n        check=False,\n    )\n\n    assert result.returncode != 0\n    assert \"SECRET_KEY environment variable must be set.\" in result.stderr"
+    },
+    {
+      "id": "SA-007",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_F02_session_secret.py",
+      "line_start": 44,
+      "line_end": 44,
+      "severity": "low",
+      "confidence": "low",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "assert result.returncode != 0\n    assert \"SECRET_KEY environment variable must be set.\" in result.stderr",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "likely_false_positive",
+      "evidence": "The finding is in test-only code; confirm it is not shipped in production.\nSeverity rationale: Context indicates the reported pattern is likely safe, so impact is rated low pending human confirmation.\nConfidence rationale: The contextual evidence supports a likely false-positive verdict, not a confirmed vulnerability.",
+      "stride": "Unmapped",
+      "status": "pending",
+      "stride_reason": "No reliable STRIDE category can be assigned from the available finding evidence.",
+      "potential_impact": "The impact cannot be determined from the available evidence and requires human review.",
+      "recommended_remediation": "Have a reviewer inspect the source context and determine a weakness-specific remediation before release.",
+      "context": "        text=True,\n        check=False,\n    )\n\n    assert result.returncode != 0\n    assert \"SECRET_KEY environment variable must be set.\" in result.stderr"
+    }
+  ]
+}
