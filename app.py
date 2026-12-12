@@ -1,4 +1,4 @@
-import os, sqlite3, uuid
+import hmac, os, sqlite3, uuid
 from functools import wraps
 from flask import Flask, g, request, session, redirect, url_for, flash, jsonify, abort, send_file, render_template_string, current_app
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -14,6 +14,9 @@ ALLOWED_EXTENSIONS = {"txt", "zip", "png", "jpg", "jpeg", "pdf", "pcap", "bin", 
 # F-05 policy: at most five incorrect guesses per team/challenge in five minutes.
 app.config.setdefault("FLAG_MAX_FAILED_ATTEMPTS", 5)
 app.config.setdefault("FLAG_RATE_LIMIT_WINDOW_SECONDS", 300)
+# F-07 policy: at most five wrong invite codes per user in five minutes.
+app.config.setdefault("JOIN_MAX_FAILED_ATTEMPTS", 5)
+app.config.setdefault("JOIN_RATE_LIMIT_WINDOW_SECONDS", 300)
 os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
 
 LAYOUT = """
@@ -51,6 +54,8 @@ CREATE TABLE IF NOT EXISTS submissions(id INTEGER PRIMARY KEY, user_id INTEGER, 
 CREATE TABLE IF NOT EXISTS solves(id INTEGER PRIMARY KEY, team_id INTEGER, challenge_id INTEGER,
  points_awarded INTEGER, solved_at TEXT DEFAULT CURRENT_TIMESTAMP);
 CREATE TABLE IF NOT EXISTS announcements(id INTEGER PRIMARY KEY, author_id INTEGER, title TEXT, body TEXT);
+CREATE TABLE IF NOT EXISTS join_attempts(id INTEGER PRIMARY KEY, user_id INTEGER, team_id INTEGER,
+ attempted_at TEXT DEFAULT CURRENT_TIMESTAMP);
 """
 
 def db():
@@ -353,8 +358,19 @@ def team_detail(team_id):
 @login_required
 def join_team():
     team_id=request.form.get("team_id",type=int); code=request.form.get("invite_code","")
+    # F-07: limit invite-code guessing per user (across all teams)
+    max_attempts=max(1,int(current_app.config.get("JOIN_MAX_FAILED_ATTEMPTS",5)))
+    window=max(1,int(current_app.config.get("JOIN_RATE_LIMIT_WINDOW_SECONDS",300)))
+    recent=db().execute("SELECT COUNT(*) FROM join_attempts WHERE user_id=? AND attempted_at >= datetime('now', ?)",
+                        (session["user_id"],f"-{window} seconds")).fetchone()[0]
+    if recent>=max_attempts:
+        abort(429,description=f"Too many wrong invite codes. Try again after {window} seconds.")
     t=db().execute("SELECT * FROM teams WHERE id=?",(team_id,)).fetchone()
-    if not t or t["invite_code"]!=code: flash("Invalid invite."); return redirect("/dashboard")
+    stored=(t["invite_code"] or "") if t else ""
+    # F-07: constant-time comparison, and an empty stored code can never match
+    if not t or not stored or not hmac.compare_digest(stored.encode(),code.encode()):
+        db().execute("INSERT INTO join_attempts(user_id,team_id) VALUES(?,?)",(session["user_id"],team_id))
+        db().commit(); flash("Invalid invite."); return redirect("/dashboard")
     db().execute("INSERT OR IGNORE INTO members(team_id,user_id) VALUES(?,?)",(team_id,session["user_id"]))
     db().commit(); return redirect(f"/team/{team_id}")
 
@@ -439,9 +455,14 @@ def api_me():
 @app.route("/api/challenge/<int:cid>")
 @login_required
 def api_challenge(cid):
-    c=db().execute("SELECT * FROM challenges WHERE id=?",(cid,)).fetchone()
-    if not c: abort(404)
-    return jsonify(dict(c))
+    c=db().execute("SELECT id,competition_id,title,category,description,points,hint,file_name,is_published FROM challenges WHERE id=?",(cid,)).fetchone()
+    # F-07: players only see published challenges; admin/author may see drafts. flag_hash is never returned.
+    role=db().execute("SELECT role FROM users WHERE id=?",(session["user_id"],)).fetchone()
+    is_staff=bool(role) and role["role"] in ("admin","author")
+    if not c or (not c["is_published"] and not is_staff): abort(404)
+    data=dict(c)
+    if not is_staff: data.pop("is_published")
+    return jsonify(data)
 
 @app.route("/api/team/<int:tid>/activity")
 @login_required
