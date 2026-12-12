@@ -1,0 +1,7 @@
+F-05 BEFORE FIX: output of docs/findings/evidence/F-05/repro_f05.py
+Code state: repository after F-01..F-04, before the F-05 patch. Command (repo root): python docs/findings/evidence/F-05/repro_f05.py
+
+RESULT 1 repeat correct x5 -> solve rows=5, team score=500 (expected 1 row, 100 points)
+RESULT 2 concurrent correct x10 -> solve rows for team 1=10 (expected 1)
+RESULT 3 wrong guesses x30 -> status codes: 30x302 accepted, 0x429 blocked; failed rows stored=30 (expected 5 accepted, 25 blocked)
+RESULT 4 leaderboard of competition 1 shows points from competition 2: True (expected False); GET /leaderboard/999 -> HTTP 200 (expected 404)

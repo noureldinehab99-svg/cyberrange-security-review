@@ -1,0 +1,164 @@
+--- a/app.py
++++ b/app.py
+@@ -10,6 +10,9 @@
+ app.config["DATABASE"] = os.path.join(app.root_path, "instance", "cyberrange.sqlite")
+ app.config["UPLOAD_FOLDER"] = os.path.join(app.root_path, "instance", "uploads")
+ app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024  # F-04: 10 MB upload limit
++# F-05 policy: at most five incorrect guesses per team/challenge in five minutes.
++app.config.setdefault("FLAG_MAX_FAILED_ATTEMPTS", 5)
++app.config.setdefault("FLAG_RATE_LIMIT_WINDOW_SECONDS", 300)
+ ALLOWED_EXTENSIONS = {"txt", "zip", "png", "jpg", "jpeg", "pdf", "pcap", "bin", "7z", "gz"}
+ os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
+ 
+@@ -64,6 +67,27 @@
+ def setup():
+     conn = db()
+     conn.executescript(SCHEMA)
++    # F-05 migration: clean legacy duplicates once, then enforce one solve/team/challenge.
++    unique_index = conn.execute("""
++        SELECT 1 FROM sqlite_master
++        WHERE type = 'index' AND name = 'uq_solves_team_challenge'
++    """).fetchone()
++    if not unique_index:
++        conn.execute("""
++            DELETE FROM solves
++            WHERE id NOT IN (
++                SELECT MIN(id) FROM solves GROUP BY team_id, challenge_id
++            )
++        """)
++        conn.execute("""
++            CREATE UNIQUE INDEX IF NOT EXISTS uq_solves_team_challenge
++            ON solves(team_id, challenge_id)
++        """)
++    conn.execute("""
++        CREATE INDEX IF NOT EXISTS ix_submissions_team_challenge_time
++        ON submissions(team_id, challenge_id, submitted_at)
++    """)
++    conn.commit()
+     if conn.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 0:
+         demo = [
+             ("admin","admin@cyberrange.local","AdminPass!2026","admin"),
+@@ -195,29 +219,105 @@
+ @app.route("/submit/<int:challenge_id>", methods=["POST"])
+ @login_required
+ def submit(challenge_id):
+-    conn=db(); c=conn.execute("SELECT * FROM challenges WHERE id=?",(challenge_id,)).fetchone()
+-    if not c: abort(404)
+-    team=conn.execute("SELECT t.* FROM teams t JOIN members m ON m.team_id=t.id WHERE m.user_id=? LIMIT 1",(session["user_id"],)).fetchone()
+-    if not team: flash("Join a team first."); return redirect(f"/challenge/{challenge_id}")
+-    flag=request.form.get("flag","").strip()
+-    correct=check_password_hash(c["flag_hash"],flag)
+-    conn.execute("INSERT INTO submissions(user_id,team_id,challenge_id,submitted_flag,is_correct) VALUES(?,?,?,?,?)",
+-                 (session["user_id"],team["id"],challenge_id,flag[:250],int(correct)))
+-    if correct:
+-        conn.execute("INSERT INTO solves(team_id,challenge_id,points_awarded) VALUES(?,?,?)",
+-                     (team["id"],challenge_id,c["points"]))
+-        flash("Correct flag! Points added.")
+-    else: flash("Incorrect flag.")
+-    conn.commit()
++    conn = db()
++    flag = request.form.get("flag", "").strip()
++    if not flag:
++        flash("Flag cannot be empty.")
++        return redirect(f"/challenge/{challenge_id}")
++    if len(flag) > 250:
++        abort(400, description="Flag is too long.")
++
++    # Serialize the check-count-insert sequence so simultaneous guesses cannot bypass limits.
++    conn.execute("BEGIN IMMEDIATE")
++    try:
++        challenge_row = conn.execute("""
++            SELECT ch.*, c.status AS competition_status
++            FROM challenges ch
++            JOIN competitions c ON c.id = ch.competition_id
++            WHERE ch.id = ?
++        """, (challenge_id,)).fetchone()
++        if not challenge_row:
++            abort(404)
++        if not challenge_row["is_published"] or challenge_row["competition_status"] != "open":
++            abort(404)
++
++        team = conn.execute("""
++            SELECT t.* FROM teams t
++            JOIN members m ON m.team_id = t.id
++            WHERE m.user_id = ?
++            ORDER BY t.id LIMIT 1
++        """, (session["user_id"],)).fetchone()
++        if not team:
++            conn.rollback()
++            flash("Join a team first.")
++            return redirect(f"/challenge/{challenge_id}")
++
++        max_attempts = max(1, int(current_app.config.get("FLAG_MAX_FAILED_ATTEMPTS", 5)))
++        window_seconds = max(1, int(current_app.config.get("FLAG_RATE_LIMIT_WINDOW_SECONDS", 300)))
++        window_modifier = f"-{window_seconds} seconds"
++        recent_failures = conn.execute("""
++            SELECT COUNT(*) FROM submissions
++            WHERE team_id = ? AND challenge_id = ? AND is_correct = 0
++              AND submitted_at >= datetime('now', ?)
++        """, (team["id"], challenge_id, window_modifier)).fetchone()[0]
++        if recent_failures >= max_attempts:
++            conn.rollback()
++            abort(429, description=(
++                f"Too many incorrect flag attempts. Try again after {window_seconds} seconds."
++            ))
++
++        correct = check_password_hash(challenge_row["flag_hash"], flag)
++        conn.execute("""
++            INSERT INTO submissions(user_id, team_id, challenge_id, submitted_flag, is_correct)
++            VALUES(?,?,?,?,?)
++        """, (session["user_id"], team["id"], challenge_id, flag, int(correct)))
++
++        if correct:
++            points = max(0, int(challenge_row["points"] or 0))
++            inserted = conn.execute("""
++                INSERT OR IGNORE INTO solves(team_id, challenge_id, points_awarded)
++                VALUES(?,?,?)
++            """, (team["id"], challenge_id, points))
++            if inserted.rowcount == 1:
++                flash("Correct flag! Points added.")
++            else:
++                flash("This team has already solved this challenge.")
++        else:
++            flash("Incorrect flag.")
++        conn.commit()
++    except Exception:
++        if conn.in_transaction:
++            conn.rollback()
++        raise
+     return redirect(f"/challenge/{challenge_id}")
+ 
++
+ @app.route("/leaderboard/<int:cid>")
+ @login_required
+ def leaderboard(cid):
+-    rows=db().execute("""SELECT t.name,COALESCE(SUM(s.points_awarded),0) score FROM teams t
+-      LEFT JOIN solves s ON s.team_id=t.id GROUP BY t.id ORDER BY score DESC""").fetchall()
+-    return page("<h1>Leaderboard</h1><table><tr><th>Team</th><th>Score</th></tr>"+
+-                "".join(f"<tr><td>{r['name']}</td><td>{r['score']}</td></tr>" for r in rows)+"</table>")
++    competition_row = db().execute(
++        "SELECT id, name FROM competitions WHERE id = ?", (cid,)
++    ).fetchone()
++    if not competition_row:
++        abort(404)
++    rows = db().execute("""
++        SELECT t.name, COALESCE(SUM(s.points_awarded), 0) AS score
++        FROM teams t
++        LEFT JOIN solves s
++          ON s.team_id = t.id
++         AND s.challenge_id IN (
++             SELECT id FROM challenges WHERE competition_id = ?
++         )
++        GROUP BY t.id, t.name
++        ORDER BY score DESC, t.name ASC
++    """, (cid,)).fetchall()
++    return page("""
++        <h1>{{ competition_name }} Leaderboard</h1>
++        <table><tr><th>Team</th><th>Score</th></tr>
++        {% for row in rows %}<tr><td>{{ row.name }}</td><td>{{ row.score }}</td></tr>{% endfor %}
++        </table>
++    """, competition_name=competition_row["name"], rows=rows)
++
+ 
+ @app.route("/team/<int:team_id>")
+ @login_required
