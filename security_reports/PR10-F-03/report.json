@@ -1,0 +1,63 @@
+{
+  "summary": {
+    "total": 1,
+    "suppressed": 0,
+    "pending_review": 1,
+    "by_verdict": {
+      "actionable": 0,
+      "needs_review": 0,
+      "likely_false_positive": 1
+    },
+    "not_scanned": [
+      {
+        "tool": "pip-audit",
+        "target": "requirements.txt",
+        "reason": "requirements.txt not changed"
+      }
+    ]
+  },
+  "meta": {
+    "base": "dcd9d7b",
+    "head": "589fb5e",
+    "generated_at": "2026-12-12T20:42:31+00:00"
+  },
+  "scanner_statuses": [
+    {
+      "name": "bandit",
+      "status": "ok",
+      "message": "scanned 2 file(s)"
+    },
+    {
+      "name": "pip-audit",
+      "status": "ok",
+      "message": "not run: requirements.txt not changed"
+    }
+  ],
+  "findings": [
+    {
+      "id": "SA-001",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_F03_role_escalation.py",
+      "line_start": 6,
+      "line_end": 6,
+      "severity": "low",
+      "confidence": "low",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "client.post(\"/profile\", data={\"email\": \"maya@cyberrange.local\", \"role\": \"admin\"})\n    assert client.get(\"/manage\").status_code == 403",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "likely_false_positive",
+      "evidence": "The finding is in test-only code; confirm it is not shipped in production.\nSeverity rationale: Context indicates the reported pattern is likely safe, so impact is rated low pending human confirmation.\nConfidence rationale: The contextual evidence supports a likely false-positive verdict, not a confirmed vulnerability.",
+      "stride": "Unmapped",
+      "status": "pending",
+      "stride_reason": "No reliable STRIDE category can be assigned from the available finding evidence.",
+      "potential_impact": "The impact cannot be determined from the available evidence and requires human review.",
+      "recommended_remediation": "Have a reviewer inspect the source context and determine a weakness-specific remediation before release.",
+      "context": "from conftest import login_as\n\ndef test_player_cannot_grant_self_admin_via_profile(client):\n    login_as(client, \"maya\")\n    client.post(\"/profile\", data={\"email\": \"maya@cyberrange.local\", \"role\": \"admin\"})\n    assert client.get(\"/manage\").status_code == 403"
+    }
+  ]
+}

@@ -1,0 +1,441 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-12T20:42:33+00:00",
+  "base": "96ef371",
+  "head": "970baae",
+  "changed_files": {
+    "app.py": [
+      [
+        1,
+        1
+      ],
+      [
+        5,
+        5
+      ],
+      [
+        12,
+        13
+      ],
+      [
+        253,
+        263
+      ],
+      [
+        287,
+        291
+      ]
+    ],
+    "docs/findings/evidence/F-04/repro_f04.py": [
+      [
+        1,
+        46
+      ]
+    ],
+    "tests/test_F04_path_traversal.py": [
+      [
+        1,
+        95
+      ]
+    ]
+  },
+  "findings": [
+    {
+      "id": "SA-001",
+      "tool": "bandit",
+      "rule_id": "B105",
+      "title": "hardcoded password string",
+      "file": "docs/findings/evidence/F-04/repro_f04.py",
+      "line_start": 32,
+      "line_end": 32,
+      "severity": "low",
+      "confidence": "medium",
+      "cwe": "CWE-259",
+      "message": "Possible hardcoded password: 'MayaPass!2026'",
+      "snippet": "client = app.test_client()\nclient.post(\"/login\", data={\"identity\": \"maya\", \"password\": \"MayaPass!2026\"})  # a PLAYER\nprint(\"== Download side: logged in as maya (player) ==\")",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-002",
+      "tool": "bandit",
+      "rule_id": "B105",
+      "title": "hardcoded password string",
+      "file": "docs/findings/evidence/F-04/repro_f04.py",
+      "line_start": 40,
+      "line_end": 40,
+      "severity": "low",
+      "confidence": "medium",
+      "cwe": "CWE-259",
+      "message": "Possible hardcoded password: 'SaraPass!2026'",
+      "snippet": "client.get(\"/logout\")\nclient.post(\"/login\", data={\"identity\": \"sara\", \"password\": \"SaraPass!2026\"})  # an AUTHOR\nprint(\"\\n== Upload side: logged in as sara (author), filename '../pwned.txt' ==\")",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-003",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_F04_path_traversal.py",
+      "line_start": 32,
+      "line_end": 32,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "r = client.get(\"/challenge-file/ok.txt\")\n    assert r.status_code == 200\n    assert r.data == b\"hello challenge file\"",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-004",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_F04_path_traversal.py",
+      "line_start": 33,
+      "line_end": 33,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "assert r.status_code == 200\n    assert r.data == b\"hello challenge file\"\n    assert \"attachment\" in r.headers[\"Content-Disposition\"]",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-005",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_F04_path_traversal.py",
+      "line_start": 34,
+      "line_end": 34,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "assert r.data == b\"hello challenge file\"\n    assert \"attachment\" in r.headers[\"Content-Disposition\"]",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-006",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_F04_path_traversal.py",
+      "line_start": 47,
+      "line_end": 47,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "r = client.get(url)\n    assert r.status_code in (400, 404)\n    assert b\"TOP-SECRET-OUTSIDE-UPLOADS\" not in r.data",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-007",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_F04_path_traversal.py",
+      "line_start": 48,
+      "line_end": 48,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "assert r.status_code in (400, 404)\n    assert b\"TOP-SECRET-OUTSIDE-UPLOADS\" not in r.data\n    assert b\"SQLite format\" not in r.data",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-008",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_F04_path_traversal.py",
+      "line_start": 49,
+      "line_end": 49,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "assert b\"TOP-SECRET-OUTSIDE-UPLOADS\" not in r.data\n    assert b\"SQLite format\" not in r.data",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-009",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_F04_path_traversal.py",
+      "line_start": 54,
+      "line_end": 54,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "r = client.get(\"/challenge-file/ok.txt\")\n    assert r.status_code == 302 and \"/login\" in r.headers[\"Location\"]",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-010",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_F04_path_traversal.py",
+      "line_start": 61,
+      "line_end": 61,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "r = _create_challenge(client, \"../pwned.txt\")\n    assert r.status_code == 302\n    assert not (tmp_path / \"pwned.txt\").exists()          # nothing written outside",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-011",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_F04_path_traversal.py",
+      "line_start": 62,
+      "line_end": 62,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "assert r.status_code == 302\n    assert not (tmp_path / \"pwned.txt\").exists()          # nothing written outside\n    saved = [p.name for p in uploads.iterdir() if p.name != \"ok.txt\"]",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-012",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_F04_path_traversal.py",
+      "line_start": 64,
+      "line_end": 64,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "saved = [p.name for p in uploads.iterdir() if p.name != \"ok.txt\"]\n    assert len(saved) == 1 and saved[0].endswith(\"pwned.txt\")  # stored inside, sanitised",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-013",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_F04_path_traversal.py",
+      "line_start": 71,
+      "line_end": 71,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "r = _create_challenge(client, name)\n    assert r.status_code == 400\n    assert [p.name for p in uploads.iterdir()] == [\"ok.txt\"]",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-014",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_F04_path_traversal.py",
+      "line_start": 72,
+      "line_end": 72,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "assert r.status_code == 400\n    assert [p.name for p in uploads.iterdir()] == [\"ok.txt\"]",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-015",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_F04_path_traversal.py",
+      "line_start": 78,
+      "line_end": 78,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "_create_challenge(client, \"ok.txt\", b\"attacker replacement\")\n    assert (uploads / \"ok.txt\").read_text() == \"hello challenge file\"",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-016",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_F04_path_traversal.py",
+      "line_start": 83,
+      "line_end": 83,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "limit = app.config.get(\"MAX_CONTENT_LENGTH\")\n    assert limit is not None and limit <= 50 * 1024 * 1024",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-017",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_F04_path_traversal.py",
+      "line_start": 94,
+      "line_end": 94,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "r = client.get(\"/challenge-file/link.txt\")\n    assert r.status_code == 404\n    assert b\"TOP-SECRET-OUTSIDE-UPLOADS\" not in r.data",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-018",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_F04_path_traversal.py",
+      "line_start": 95,
+      "line_end": 95,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "assert r.status_code == 404\n    assert b\"TOP-SECRET-OUTSIDE-UPLOADS\" not in r.data",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    }
+  ],
+  "scanner_statuses": [
+    {
+      "name": "bandit",
+      "status": "ok",
+      "message": "scanned 3 file(s)"
+    },
+    {
+      "name": "pip-audit",
+      "status": "ok",
+      "message": "not run: requirements.txt not changed"
+    }
+  ],
+  "not_scanned": [
+    {
+      "tool": "pip-audit",
+      "target": "requirements.txt",
+      "reason": "requirements.txt not changed"
+    }
+  ]
+}

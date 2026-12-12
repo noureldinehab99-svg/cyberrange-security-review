@@ -1,0 +1,363 @@
+{
+  "summary": {
+    "total": 13,
+    "suppressed": 0,
+    "pending_review": 13,
+    "by_verdict": {
+      "actionable": 0,
+      "needs_review": 1,
+      "likely_false_positive": 12
+    },
+    "not_scanned": [
+      {
+        "tool": "pip-audit",
+        "target": "requirements.txt",
+        "reason": "requirements.txt not changed"
+      }
+    ]
+  },
+  "meta": {
+    "base": "4e5062e8334bb4488f9a466f2ddfc2f175a3c711",
+    "head": "37908b040c87d1bae20560166fe8af927990e6be",
+    "generated_at": "2026-12-12T18:15:46+00:00"
+  },
+  "scanner_statuses": [
+    {
+      "name": "bandit",
+      "status": "ok",
+      "message": "scanned 2 file(s)"
+    },
+    {
+      "name": "pip-audit",
+      "status": "ok",
+      "message": "not run: requirements.txt not changed"
+    }
+  ],
+  "findings": [
+    {
+      "id": "SA-002",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_F06_team_activity.py",
+      "line_start": 18,
+      "line_end": 18,
+      "severity": "low",
+      "confidence": "low",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "r = client.get(\"/api/team/1/activity\")\n    assert r.status_code == 404\n    assert \"flag{\" not in r.get_data(as_text=True)",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "likely_false_positive",
+      "evidence": "The finding is in test-only code; confirm it is not shipped in production.\nSeverity rationale: Context indicates the reported pattern is likely safe, so impact is rated low pending human confirmation.\nConfidence rationale: The contextual evidence supports a likely false-positive verdict, not a confirmed vulnerability.",
+      "stride": "Unmapped",
+      "status": "pending",
+      "stride_reason": "No reliable STRIDE category can be assigned from the available finding evidence.",
+      "potential_impact": "The impact cannot be determined from the available evidence and requires human review.",
+      "recommended_remediation": "Have a reviewer inspect the source context and determine a weakness-specific remediation before release.",
+      "context": "\ndef test_outsider_cannot_read_other_team_activity(app, client):\n    _prepare(app, client)\n    login_as(client, \"omar\")  # omar is in team 2, not team 1\n    r = client.get(\"/api/team/1/activity\")\n    assert r.status_code == 404\n    assert \"flag{\" not in r.get_data(as_text=True)\n\n\ndef test_outsider_cannot_open_other_team_page(app, client):\n    _prepare(app, client)"
+    },
+    {
+      "id": "SA-003",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_F06_team_activity.py",
+      "line_start": 19,
+      "line_end": 19,
+      "severity": "low",
+      "confidence": "low",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "assert r.status_code == 404\n    assert \"flag{\" not in r.get_data(as_text=True)",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "likely_false_positive",
+      "evidence": "The finding is in test-only code; confirm it is not shipped in production.\nSeverity rationale: Context indicates the reported pattern is likely safe, so impact is rated low pending human confirmation.\nConfidence rationale: The contextual evidence supports a likely false-positive verdict, not a confirmed vulnerability.",
+      "stride": "Unmapped",
+      "status": "pending",
+      "stride_reason": "No reliable STRIDE category can be assigned from the available finding evidence.",
+      "potential_impact": "The impact cannot be determined from the available evidence and requires human review.",
+      "recommended_remediation": "Have a reviewer inspect the source context and determine a weakness-specific remediation before release.",
+      "context": "def test_outsider_cannot_read_other_team_activity(app, client):\n    _prepare(app, client)\n    login_as(client, \"omar\")  # omar is in team 2, not team 1\n    r = client.get(\"/api/team/1/activity\")\n    assert r.status_code == 404\n    assert \"flag{\" not in r.get_data(as_text=True)\n\n\ndef test_outsider_cannot_open_other_team_page(app, client):\n    _prepare(app, client)\n    login_as(client, \"omar\")"
+    },
+    {
+      "id": "SA-004",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_F06_team_activity.py",
+      "line_start": 25,
+      "line_end": 25,
+      "severity": "low",
+      "confidence": "low",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "login_as(client, \"omar\")\n    assert client.get(\"/team/1\").status_code == 404",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "likely_false_positive",
+      "evidence": "The finding is in test-only code; confirm it is not shipped in production.\nSeverity rationale: Context indicates the reported pattern is likely safe, so impact is rated low pending human confirmation.\nConfidence rationale: The contextual evidence supports a likely false-positive verdict, not a confirmed vulnerability.",
+      "stride": "Unmapped",
+      "status": "pending",
+      "stride_reason": "No reliable STRIDE category can be assigned from the available finding evidence.",
+      "potential_impact": "The impact cannot be determined from the available evidence and requires human review.",
+      "recommended_remediation": "Have a reviewer inspect the source context and determine a weakness-specific remediation before release.",
+      "context": "\n\ndef test_outsider_cannot_open_other_team_page(app, client):\n    _prepare(app, client)\n    login_as(client, \"omar\")\n    assert client.get(\"/team/1\").status_code == 404\n\n\ndef test_unknown_team_looks_the_same_as_forbidden_team(app, client):\n    _prepare(app, client)\n    login_as(client, \"omar\")"
+    },
+    {
+      "id": "SA-005",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_F06_team_activity.py",
+      "line_start": 31,
+      "line_end": 31,
+      "severity": "low",
+      "confidence": "low",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "login_as(client, \"omar\")\n    assert client.get(\"/api/team/999/activity\").status_code == client.get(\"/api/team/1/activity\").status_code",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "likely_false_positive",
+      "evidence": "The finding is in test-only code; confirm it is not shipped in production.\nSeverity rationale: Context indicates the reported pattern is likely safe, so impact is rated low pending human confirmation.\nConfidence rationale: The contextual evidence supports a likely false-positive verdict, not a confirmed vulnerability.",
+      "stride": "Unmapped",
+      "status": "pending",
+      "stride_reason": "No reliable STRIDE category can be assigned from the available finding evidence.",
+      "potential_impact": "The impact cannot be determined from the available evidence and requires human review.",
+      "recommended_remediation": "Have a reviewer inspect the source context and determine a weakness-specific remediation before release.",
+      "context": "\n\ndef test_unknown_team_looks_the_same_as_forbidden_team(app, client):\n    _prepare(app, client)\n    login_as(client, \"omar\")\n    assert client.get(\"/api/team/999/activity\").status_code == client.get(\"/api/team/1/activity\").status_code\n\n\ndef test_member_can_read_own_team_activity_without_flag_text(app, client):\n    _prepare(app, client)\n    login_as(client, \"maya\")"
+    },
+    {
+      "id": "SA-006",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_F06_team_activity.py",
+      "line_start": 38,
+      "line_end": 38,
+      "severity": "low",
+      "confidence": "low",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "r = client.get(\"/api/team/1/activity\")\n    assert r.status_code == 200\n    data = r.get_json()",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "likely_false_positive",
+      "evidence": "The finding is in test-only code; confirm it is not shipped in production.\nSeverity rationale: Context indicates the reported pattern is likely safe, so impact is rated low pending human confirmation.\nConfidence rationale: The contextual evidence supports a likely false-positive verdict, not a confirmed vulnerability.",
+      "stride": "Unmapped",
+      "status": "pending",
+      "stride_reason": "No reliable STRIDE category can be assigned from the available finding evidence.",
+      "potential_impact": "The impact cannot be determined from the available evidence and requires human review.",
+      "recommended_remediation": "Have a reviewer inspect the source context and determine a weakness-specific remediation before release.",
+      "context": "\ndef test_member_can_read_own_team_activity_without_flag_text(app, client):\n    _prepare(app, client)\n    login_as(client, \"maya\")\n    r = client.get(\"/api/team/1/activity\")\n    assert r.status_code == 200\n    data = r.get_json()\n    assert len(data) == 1 and data[0][\"username\"] == \"maya\" and data[0][\"is_correct\"] == 1\n    assert \"submitted_flag\" not in data[0]\n    assert \"flag{\" not in r.get_data(as_text=True)\n"
+    },
+    {
+      "id": "SA-007",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_F06_team_activity.py",
+      "line_start": 40,
+      "line_end": 40,
+      "severity": "low",
+      "confidence": "low",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "data = r.get_json()\n    assert len(data) == 1 and data[0][\"username\"] == \"maya\" and data[0][\"is_correct\"] == 1\n    assert \"submitted_flag\" not in data[0]",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "likely_false_positive",
+      "evidence": "The finding is in test-only code; confirm it is not shipped in production.\nSeverity rationale: Context indicates the reported pattern is likely safe, so impact is rated low pending human confirmation.\nConfidence rationale: The contextual evidence supports a likely false-positive verdict, not a confirmed vulnerability.",
+      "stride": "Unmapped",
+      "status": "pending",
+      "stride_reason": "No reliable STRIDE category can be assigned from the available finding evidence.",
+      "potential_impact": "The impact cannot be determined from the available evidence and requires human review.",
+      "recommended_remediation": "Have a reviewer inspect the source context and determine a weakness-specific remediation before release.",
+      "context": "    _prepare(app, client)\n    login_as(client, \"maya\")\n    r = client.get(\"/api/team/1/activity\")\n    assert r.status_code == 200\n    data = r.get_json()\n    assert len(data) == 1 and data[0][\"username\"] == \"maya\" and data[0][\"is_correct\"] == 1\n    assert \"submitted_flag\" not in data[0]\n    assert \"flag{\" not in r.get_data(as_text=True)\n\n\ndef test_member_can_open_own_team_page(app, client):"
+    },
+    {
+      "id": "SA-008",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_F06_team_activity.py",
+      "line_start": 41,
+      "line_end": 41,
+      "severity": "low",
+      "confidence": "low",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "assert len(data) == 1 and data[0][\"username\"] == \"maya\" and data[0][\"is_correct\"] == 1\n    assert \"submitted_flag\" not in data[0]\n    assert \"flag{\" not in r.get_data(as_text=True)",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "likely_false_positive",
+      "evidence": "The finding is in test-only code; confirm it is not shipped in production.\nSeverity rationale: Context indicates the reported pattern is likely safe, so impact is rated low pending human confirmation.\nConfidence rationale: The contextual evidence supports a likely false-positive verdict, not a confirmed vulnerability.",
+      "stride": "Unmapped",
+      "status": "pending",
+      "stride_reason": "No reliable STRIDE category can be assigned from the available finding evidence.",
+      "potential_impact": "The impact cannot be determined from the available evidence and requires human review.",
+      "recommended_remediation": "Have a reviewer inspect the source context and determine a weakness-specific remediation before release.",
+      "context": "    login_as(client, \"maya\")\n    r = client.get(\"/api/team/1/activity\")\n    assert r.status_code == 200\n    data = r.get_json()\n    assert len(data) == 1 and data[0][\"username\"] == \"maya\" and data[0][\"is_correct\"] == 1\n    assert \"submitted_flag\" not in data[0]\n    assert \"flag{\" not in r.get_data(as_text=True)\n\n\ndef test_member_can_open_own_team_page(app, client):\n    _prepare(app, client)"
+    },
+    {
+      "id": "SA-009",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_F06_team_activity.py",
+      "line_start": 42,
+      "line_end": 42,
+      "severity": "low",
+      "confidence": "low",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "assert \"submitted_flag\" not in data[0]\n    assert \"flag{\" not in r.get_data(as_text=True)",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "likely_false_positive",
+      "evidence": "The finding is in test-only code; confirm it is not shipped in production.\nSeverity rationale: Context indicates the reported pattern is likely safe, so impact is rated low pending human confirmation.\nConfidence rationale: The contextual evidence supports a likely false-positive verdict, not a confirmed vulnerability.",
+      "stride": "Unmapped",
+      "status": "pending",
+      "stride_reason": "No reliable STRIDE category can be assigned from the available finding evidence.",
+      "potential_impact": "The impact cannot be determined from the available evidence and requires human review.",
+      "recommended_remediation": "Have a reviewer inspect the source context and determine a weakness-specific remediation before release.",
+      "context": "    r = client.get(\"/api/team/1/activity\")\n    assert r.status_code == 200\n    data = r.get_json()\n    assert len(data) == 1 and data[0][\"username\"] == \"maya\" and data[0][\"is_correct\"] == 1\n    assert \"submitted_flag\" not in data[0]\n    assert \"flag{\" not in r.get_data(as_text=True)\n\n\ndef test_member_can_open_own_team_page(app, client):\n    _prepare(app, client)\n    login_as(client, \"maya\")"
+    },
+    {
+      "id": "SA-010",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_F06_team_activity.py",
+      "line_start": 48,
+      "line_end": 48,
+      "severity": "low",
+      "confidence": "low",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "login_as(client, \"maya\")\n    assert client.get(\"/team/1\").status_code == 200",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "likely_false_positive",
+      "evidence": "The finding is in test-only code; confirm it is not shipped in production.\nSeverity rationale: Context indicates the reported pattern is likely safe, so impact is rated low pending human confirmation.\nConfidence rationale: The contextual evidence supports a likely false-positive verdict, not a confirmed vulnerability.",
+      "stride": "Unmapped",
+      "status": "pending",
+      "stride_reason": "No reliable STRIDE category can be assigned from the available finding evidence.",
+      "potential_impact": "The impact cannot be determined from the available evidence and requires human review.",
+      "recommended_remediation": "Have a reviewer inspect the source context and determine a weakness-specific remediation before release.",
+      "context": "\n\ndef test_member_can_open_own_team_page(app, client):\n    _prepare(app, client)\n    login_as(client, \"maya\")\n    assert client.get(\"/team/1\").status_code == 200\n\n\ndef test_admin_can_read_any_team(app, client):\n    _prepare(app, client)\n    login_as(client, \"admin\")"
+    },
+    {
+      "id": "SA-011",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_F06_team_activity.py",
+      "line_start": 54,
+      "line_end": 54,
+      "severity": "low",
+      "confidence": "low",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "login_as(client, \"admin\")\n    assert client.get(\"/api/team/1/activity\").status_code == 200\n    assert client.get(\"/team/1\").status_code == 200",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "likely_false_positive",
+      "evidence": "The finding is in test-only code; confirm it is not shipped in production.\nSeverity rationale: Context indicates the reported pattern is likely safe, so impact is rated low pending human confirmation.\nConfidence rationale: The contextual evidence supports a likely false-positive verdict, not a confirmed vulnerability.",
+      "stride": "Unmapped",
+      "status": "pending",
+      "stride_reason": "No reliable STRIDE category can be assigned from the available finding evidence.",
+      "potential_impact": "The impact cannot be determined from the available evidence and requires human review.",
+      "recommended_remediation": "Have a reviewer inspect the source context and determine a weakness-specific remediation before release.",
+      "context": "\n\ndef test_admin_can_read_any_team(app, client):\n    _prepare(app, client)\n    login_as(client, \"admin\")\n    assert client.get(\"/api/team/1/activity\").status_code == 200\n    assert client.get(\"/team/1\").status_code == 200\n\n\ndef test_anonymous_is_redirected_to_login(app, client):\n    _prepare(app, client)"
+    },
+    {
+      "id": "SA-012",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_F06_team_activity.py",
+      "line_start": 55,
+      "line_end": 55,
+      "severity": "low",
+      "confidence": "low",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "assert client.get(\"/api/team/1/activity\").status_code == 200\n    assert client.get(\"/team/1\").status_code == 200",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "likely_false_positive",
+      "evidence": "The finding is in test-only code; confirm it is not shipped in production.\nSeverity rationale: Context indicates the reported pattern is likely safe, so impact is rated low pending human confirmation.\nConfidence rationale: The contextual evidence supports a likely false-positive verdict, not a confirmed vulnerability.",
+      "stride": "Unmapped",
+      "status": "pending",
+      "stride_reason": "No reliable STRIDE category can be assigned from the available finding evidence.",
+      "potential_impact": "The impact cannot be determined from the available evidence and requires human review.",
+      "recommended_remediation": "Have a reviewer inspect the source context and determine a weakness-specific remediation before release.",
+      "context": "\ndef test_admin_can_read_any_team(app, client):\n    _prepare(app, client)\n    login_as(client, \"admin\")\n    assert client.get(\"/api/team/1/activity\").status_code == 200\n    assert client.get(\"/team/1\").status_code == 200\n\n\ndef test_anonymous_is_redirected_to_login(app, client):\n    _prepare(app, client)\n    assert client.get(\"/api/team/1/activity\").status_code == 302"
+    },
+    {
+      "id": "SA-013",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_F06_team_activity.py",
+      "line_start": 60,
+      "line_end": 60,
+      "severity": "low",
+      "confidence": "low",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "_prepare(app, client)\n    assert client.get(\"/api/team/1/activity\").status_code == 302",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "likely_false_positive",
+      "evidence": "The finding is in test-only code; confirm it is not shipped in production.\nSeverity rationale: Context indicates the reported pattern is likely safe, so impact is rated low pending human confirmation.\nConfidence rationale: The contextual evidence supports a likely false-positive verdict, not a confirmed vulnerability.",
+      "stride": "Unmapped",
+      "status": "pending",
+      "stride_reason": "No reliable STRIDE category can be assigned from the available finding evidence.",
+      "potential_impact": "The impact cannot be determined from the available evidence and requires human review.",
+      "recommended_remediation": "Have a reviewer inspect the source context and determine a weakness-specific remediation before release.",
+      "context": "    assert client.get(\"/team/1\").status_code == 200\n\n\ndef test_anonymous_is_redirected_to_login(app, client):\n    _prepare(app, client)\n    assert client.get(\"/api/team/1/activity\").status_code == 302"
+    },
+    {
+      "id": "SA-001",
+      "tool": "bandit",
+      "rule_id": "B201",
+      "title": "flask debug true",
+      "file": "app.py",
+      "line_start": 458,
+      "line_end": 458,
+      "severity": "unknown",
+      "confidence": "low",
+      "cwe": "CWE-94",
+      "message": "A Flask app appears to be run with debug=True, which exposes the Werkzeug debugger and allows the execution of arbitrary code.",
+      "snippet": "with app.app_context(): setup()\n    app.run(host=\"127.0.0.1\",port=5000,debug=True)",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "needs_review",
+      "evidence": "Debug mode appears in a main-guarded launch; deployment exposure is not established.\nSeverity rationale: The source context is insufficient to determine reliable impact.\nConfidence rationale: The evidence is incomplete or ambiguous; a human reviewer must decide.",
+      "stride": "Information Disclosure",
+      "status": "pending",
+      "stride_reason": "Debug mode can disclose internal application details and diagnostic data.",
+      "potential_impact": "Diagnostic information or interactive debugging capabilities may expose internal application state.",
+      "recommended_remediation": "Disable debug mode in deployed environments and keep development-only launch settings out of production.",
+      "context": "      ON users.id=submissions.user_id WHERE submissions.team_id=? ORDER BY submissions.id DESC\"\"\",(tid,)).fetchall()\n    return jsonify([dict(r) for r in rows])\n\nif __name__==\"__main__\":\n    with app.app_context(): setup()\n    app.run(host=\"127.0.0.1\",port=5000,debug=True)"
+    }
+  ]
+}

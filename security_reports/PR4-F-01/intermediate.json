@@ -1,0 +1,188 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-12T20:42:28+00:00",
+  "base": "5695cff",
+  "head": "02a3f68",
+  "changed_files": {
+    "app.py": [
+      [
+        142,
+        143
+      ]
+    ],
+    "tests/test_F01_login_sqli.py": [
+      [
+        1,
+        31
+      ]
+    ]
+  },
+  "findings": [
+    {
+      "id": "SA-001",
+      "tool": "bandit",
+      "rule_id": "B105",
+      "title": "hardcoded password string",
+      "file": "tests/test_F01_login_sqli.py",
+      "line_start": 8,
+      "line_end": 11,
+      "severity": "low",
+      "confidence": "medium",
+      "cwe": "CWE-259",
+      "message": "Possible hardcoded password: 'AdminPass!2026'",
+      "snippet": "\"identity\": \"' OR 1=1 --\",\n            \"password\": \"AdminPass!2026\",\n        },\n        follow_redirects=True,\n    )",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-002",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_F01_login_sqli.py",
+      "line_start": 15,
+      "line_end": 15,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "assert b\"Invalid credentials.\" in response.data\n    assert b\"Dashboard\" not in response.data",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-003",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_F01_login_sqli.py",
+      "line_start": 16,
+      "line_end": 16,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "assert b\"Invalid credentials.\" in response.data\n    assert b\"Dashboard\" not in response.data",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-004",
+      "tool": "bandit",
+      "rule_id": "B105",
+      "title": "hardcoded password string",
+      "file": "tests/test_F01_login_sqli.py",
+      "line_start": 22,
+      "line_end": 25,
+      "severity": "low",
+      "confidence": "medium",
+      "cwe": "CWE-259",
+      "message": "Possible hardcoded password: 'AdminPass!2026'",
+      "snippet": "\"identity\": \"admin\",\n            \"password\": \"AdminPass!2026\",\n        },\n        follow_redirects=True,\n    )",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-005",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_F01_login_sqli.py",
+      "line_start": 29,
+      "line_end": 29,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "assert response.status_code == 200\n    assert response.request.path == \"/dashboard\"",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-006",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_F01_login_sqli.py",
+      "line_start": 30,
+      "line_end": 30,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "assert response.status_code == 200\n    assert response.request.path == \"/dashboard\"\n    assert b\"Welcome!\" in response.data",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-007",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_F01_login_sqli.py",
+      "line_start": 31,
+      "line_end": 31,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "assert response.request.path == \"/dashboard\"\n    assert b\"Welcome!\" in response.data",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    }
+  ],
+  "scanner_statuses": [
+    {
+      "name": "bandit",
+      "status": "ok",
+      "message": "scanned 2 file(s)"
+    },
+    {
+      "name": "pip-audit",
+      "status": "ok",
+      "message": "not run: requirements.txt not changed"
+    }
+  ],
+  "not_scanned": [
+    {
+      "tool": "pip-audit",
+      "target": "requirements.txt",
+      "reason": "requirements.txt not changed"
+    }
+  ]
+}

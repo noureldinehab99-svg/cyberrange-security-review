@@ -1,0 +1,1637 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-12T20:42:35+00:00",
+  "base": "970baae",
+  "head": "c6ab2bf",
+  "changed_files": {
+    "security_agent/__init__.py": [
+      [
+        1,
+        3
+      ]
+    ],
+    "security_agent/__main__.py": [
+      [
+        1,
+        3
+      ]
+    ],
+    "security_agent/cli.py": [
+      [
+        1,
+        97
+      ]
+    ],
+    "security_agent/correlate.py": [
+      [
+        1,
+        75
+      ]
+    ],
+    "security_agent/diff.py": [
+      [
+        1,
+        102
+      ]
+    ],
+    "security_agent/models.py": [
+      [
+        1,
+        63
+      ]
+    ],
+    "security_agent/normalize.py": [
+      [
+        1,
+        104
+      ]
+    ],
+    "security_agent/scanners/__init__.py": [
+      [
+        1,
+        22
+      ]
+    ],
+    "security_agent/scanners/bandit_scanner.py": [
+      [
+        1,
+        52
+      ]
+    ],
+    "security_agent/scanners/pip_audit_scanner.py": [
+      [
+        1,
+        44
+      ]
+    ],
+    "tests/test_agent_cli.py": [
+      [
+        1,
+        42
+      ]
+    ],
+    "tests/test_agent_correlate.py": [
+      [
+        1,
+        55
+      ]
+    ],
+    "tests/test_agent_diff.py": [
+      [
+        1,
+        151
+      ]
+    ],
+    "tests/test_agent_models.py": [
+      [
+        1,
+        25
+      ]
+    ],
+    "tests/test_agent_normalize.py": [
+      [
+        1,
+        67
+      ]
+    ],
+    "tests/test_agent_scanners.py": [
+      [
+        1,
+        88
+      ]
+    ]
+  },
+  "findings": [
+    {
+      "id": "SA-001",
+      "tool": "bandit",
+      "rule_id": "B404",
+      "title": "blacklist",
+      "file": "security_agent/diff.py",
+      "line_start": 5,
+      "line_end": 5,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-78",
+      "message": "Consider possible security implications associated with the subprocess module.",
+      "snippet": "import re\nimport subprocess\nfrom typing import Dict, List, Tuple",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-002",
+      "tool": "bandit",
+      "rule_id": "B603",
+      "title": "subprocess without shell equals true",
+      "file": "security_agent/diff.py",
+      "line_start": 87,
+      "line_end": 90,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-78",
+      "message": "subprocess call - check for execution of untrusted input.",
+      "snippet": "try:\n        proc = subprocess.run(\n            cmd, cwd=repo_dir, capture_output=True, text=True,\n            encoding=\"utf-8\", errors=\"replace\", timeout=60,\n        )\n    except FileNotFoundError as exc:",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-003",
+      "tool": "bandit",
+      "rule_id": "B404",
+      "title": "blacklist",
+      "file": "security_agent/scanners/bandit_scanner.py",
+      "line_start": 5,
+      "line_end": 5,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-78",
+      "message": "Consider possible security implications associated with the subprocess module.",
+      "snippet": "import json\nimport subprocess\nfrom typing import Any, Dict, List, Sequence, Tuple",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-004",
+      "tool": "bandit",
+      "rule_id": "B404",
+      "title": "blacklist",
+      "file": "security_agent/scanners/pip_audit_scanner.py",
+      "line_start": 5,
+      "line_end": 5,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-78",
+      "message": "Consider possible security implications associated with the subprocess module.",
+      "snippet": "import json\nimport subprocess\nfrom typing import Any, Dict, List, Tuple",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-005",
+      "tool": "bandit",
+      "rule_id": "B404",
+      "title": "blacklist",
+      "file": "tests/test_agent_cli.py",
+      "line_start": 2,
+      "line_end": 2,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-78",
+      "message": "Consider possible security implications associated with the subprocess module.",
+      "snippet": "import json\nimport subprocess",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-006",
+      "tool": "bandit",
+      "rule_id": "B607",
+      "title": "start process with partial path",
+      "file": "tests/test_agent_cli.py",
+      "line_start": 8,
+      "line_end": 9,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-78",
+      "message": "Starting a process with a partial executable path Also reported by: bandit B603.",
+      "snippet": "def _git(repo, *args):\n    subprocess.run([\"git\", \"-c\", \"user.name=t\", \"-c\", \"user.email=t@t\", *args],\n                   cwd=repo, check=True, capture_output=True, text=True)",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-007",
+      "tool": "bandit",
+      "rule_id": "B607",
+      "title": "start process with partial path",
+      "file": "tests/test_agent_cli.py",
+      "line_start": 22,
+      "line_end": 22,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-78",
+      "message": "Starting a process with a partial executable path Also reported by: bandit B603.",
+      "snippet": "_git(repo, \"commit\", \"-qm\", \"base\")\n    base = subprocess.check_output([\"git\", \"rev-parse\", \"HEAD\"], cwd=repo, text=True).strip()\n    (repo / \"a.py\").write_text(\"x = 1\\ny = 2\\n\")",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-008",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_agent_cli.py",
+      "line_start": 27,
+      "line_end": 27,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "out = tmp_path / \"reports\"\n    assert main([\"--base\", base, \"--head\", \"HEAD\", \"--out\", str(out), \"--repo\", str(repo)]) == 0",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-009",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_agent_cli.py",
+      "line_start": 30,
+      "line_end": 30,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "data = json.loads((out / \"intermediate.json\").read_text(encoding=\"utf-8\"))\n    assert data[\"findings\"] == []\n    statuses = {s[\"name\"]: s[\"status\"] for s in data[\"scanner_statuses\"]}",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-010",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_agent_cli.py",
+      "line_start": 32,
+      "line_end": 32,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "statuses = {s[\"name\"]: s[\"status\"] for s in data[\"scanner_statuses\"]}\n    assert statuses[\"bandit\"] == \"unavailable\"\n    tools = {n[\"tool\"] for n in data[\"not_scanned\"]}",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-011",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_agent_cli.py",
+      "line_start": 34,
+      "line_end": 34,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "tools = {n[\"tool\"] for n in data[\"not_scanned\"]}\n    assert tools == {\"bandit\", \"pip-audit\"}  # bandit missing, requirements.txt unchanged\n    assert [p.name for p in out.iterdir()] == [\"intermediate.json\"]  # writes only its report",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-012",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_agent_cli.py",
+      "line_start": 35,
+      "line_end": 35,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "assert tools == {\"bandit\", \"pip-audit\"}  # bandit missing, requirements.txt unchanged\n    assert [p.name for p in out.iterdir()] == [\"intermediate.json\"]  # writes only its report",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-013",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_agent_cli.py",
+      "line_start": 42,
+      "line_end": 42,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "_git(repo, \"init\", \"-q\")\n    assert main([\"--base\", \"nope\", \"--head\", \"nope\", \"--out\", str(tmp_path / \"o\"), \"--repo\", str(repo)]) == 2",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-014",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_agent_correlate.py",
+      "line_start": 16,
+      "line_end": 16,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "])\n    assert len(out) == 1\n    f = out[0]",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-015",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_agent_correlate.py",
+      "line_start": 18,
+      "line_end": 18,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "f = out[0]\n    assert f.sources == [\"bandit\", \"semgrep\"]\n    assert (f.line_start, f.line_end) == (10, 12)",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-016",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_agent_correlate.py",
+      "line_start": 19,
+      "line_end": 19,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "assert f.sources == [\"bandit\", \"semgrep\"]\n    assert (f.line_start, f.line_end) == (10, 12)\n    assert (f.severity, f.confidence) == (\"high\", \"high\")",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-017",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_agent_correlate.py",
+      "line_start": 20,
+      "line_end": 20,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "assert (f.line_start, f.line_end) == (10, 12)\n    assert (f.severity, f.confidence) == (\"high\", \"high\")\n    assert f.tool == \"semgrep\" and \"bandit B608\" in f.message",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-018",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_agent_correlate.py",
+      "line_start": 21,
+      "line_end": 21,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "assert (f.severity, f.confidence) == (\"high\", \"high\")\n    assert f.tool == \"semgrep\" and \"bandit B608\" in f.message",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-019",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_agent_correlate.py",
+      "line_start": 26,
+      "line_end": 26,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "out = correlate([mk(\"bandit\", \"B602\"), mk(\"bandit\", \"B605\")])\n    assert len(out) == 1",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-020",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_agent_correlate.py",
+      "line_start": 32,
+      "line_end": 32,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "mk(\"bandit\", \"B324\", a=11, cwe=\"CWE-327\")])\n    assert len(out) == 2",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-021",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_agent_correlate.py",
+      "line_start": 38,
+      "line_end": 38,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "mk(\"bandit\", \"B608\", a=40, cwe=\"CWE-89\")])\n    assert len(out) == 2",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-022",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_agent_correlate.py",
+      "line_start": 44,
+      "line_end": 44,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "mk(\"bandit\", \"B608\", file=\"b.py\", cwe=\"CWE-89\")])\n    assert len(out) == 2",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-023",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_agent_correlate.py",
+      "line_start": 50,
+      "line_end": 51,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "mk(\"bandit\", \"B3\", file=\"a.py\", a=2)])\n    assert [(f.id, f.file, f.line_start) for f in out] == [\n        (\"SA-001\", \"a.py\", 2), (\"SA-002\", \"a.py\", 9), (\"SA-003\", \"z.py\", 1)]",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-024",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_agent_correlate.py",
+      "line_start": 55,
+      "line_end": 55,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "def test_empty_input():\n    assert correlate([]) == []",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-025",
+      "tool": "bandit",
+      "rule_id": "B404",
+      "title": "blacklist",
+      "file": "tests/test_agent_diff.py",
+      "line_start": 1,
+      "line_end": 1,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-78",
+      "message": "Consider possible security implications associated with the subprocess module.",
+      "snippet": "import subprocess\n\nimport pytest",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-026",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_agent_diff.py",
+      "line_start": 82,
+      "line_end": 82,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "def test_new_file_every_line_changed():\n    assert parse_diff(NEW_FILE) == {\"new_mod.py\": [(1, 3)]}",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-027",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_agent_diff.py",
+      "line_start": 86,
+      "line_end": 86,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "def test_deleted_file_is_skipped():\n    assert parse_diff(DELETED_FILE) == {}",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-028",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_agent_diff.py",
+      "line_start": 90,
+      "line_end": 90,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "def test_modified_file_ranges_and_pure_deletion_ignored():\n    assert parse_diff(MODIFIED) == {\"app.py\": [(11, 12), (32, 32)]}",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-029",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_agent_diff.py",
+      "line_start": 94,
+      "line_end": 94,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "def test_renamed_file_reported_under_new_name():\n    assert parse_diff(RENAMED) == {\"new_name.py\": [(4, 4)]}",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-030",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_agent_diff.py",
+      "line_start": 98,
+      "line_end": 98,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "def test_pure_rename_has_no_changed_lines():\n    assert parse_diff(PURE_RENAME) == {}",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-031",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_agent_diff.py",
+      "line_start": 102,
+      "line_end": 102,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "def test_only_python_and_requirements_are_kept():\n    assert parse_diff(IRRELEVANT) == {\"requirements.txt\": [(2, 2)]}",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-032",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_agent_diff.py",
+      "line_start": 106,
+      "line_end": 106,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "def test_content_lines_that_look_like_headers_are_not_misparsed():\n    assert parse_diff(TRICKY_CONTENT) == {\"t.py\": [(1, 1)]}",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-033",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_agent_diff.py",
+      "line_start": 110,
+      "line_end": 110,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "def test_overlaps():\n    assert overlaps([(10, 12)], 12, 15)\n    assert overlaps([(10, 12)], 8, 10)",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-034",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_agent_diff.py",
+      "line_start": 111,
+      "line_end": 111,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "assert overlaps([(10, 12)], 12, 15)\n    assert overlaps([(10, 12)], 8, 10)\n    assert not overlaps([(10, 12)], 13, 20)",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-035",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_agent_diff.py",
+      "line_start": 112,
+      "line_end": 112,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "assert overlaps([(10, 12)], 8, 10)\n    assert not overlaps([(10, 12)], 13, 20)\n    assert not overlaps([], 1, 1)",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-036",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_agent_diff.py",
+      "line_start": 113,
+      "line_end": 113,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "assert not overlaps([(10, 12)], 13, 20)\n    assert not overlaps([], 1, 1)",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-037",
+      "tool": "bandit",
+      "rule_id": "B607",
+      "title": "start process with partial path",
+      "file": "tests/test_agent_diff.py",
+      "line_start": 117,
+      "line_end": 120,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-78",
+      "message": "Starting a process with a partial executable path Also reported by: bandit B603.",
+      "snippet": "def _git(repo, *args):\n    subprocess.run(\n        [\"git\", \"-c\", \"user.name=t\", \"-c\", \"user.email=t@t\", *args],\n        cwd=repo, check=True, capture_output=True, text=True,\n    )",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-038",
+      "tool": "bandit",
+      "rule_id": "B607",
+      "title": "start process with partial path",
+      "file": "tests/test_agent_diff.py",
+      "line_start": 130,
+      "line_end": 130,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-78",
+      "message": "Starting a process with a partial executable path Also reported by: bandit B603.",
+      "snippet": "_git(tmp_path, \"commit\", \"-qm\", \"base\")\n    base = subprocess.check_output([\"git\", \"rev-parse\", \"HEAD\"], cwd=tmp_path, text=True).strip()",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-039",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_agent_diff.py",
+      "line_start": 140,
+      "line_end": 140,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "changed = get_changed_lines(base, \"HEAD\", str(tmp_path))\n    assert changed == {\"added.py\": [(1, 2)], \"keep.py\": [(2, 2)]}",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-040",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_agent_models.py",
+      "line_start": 14,
+      "line_end": 14,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "f = Finding(id=\"SA-001\", tool=\"bandit\", rule_id=\"B101\", title=\"t\", file=\"a.py\", line_start=1, line_end=1)\n    assert list(f.to_dict()) == FINDING_FIELDS",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-041",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_agent_models.py",
+      "line_start": 19,
+      "line_end": 19,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "data = json.loads(SAMPLE.read_text(encoding=\"utf-8\"))\n    assert {\"findings\", \"scanner_statuses\", \"not_scanned\"} <= set(data)\n    for item in data[\"findings\"]:",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-042",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_agent_models.py",
+      "line_start": 21,
+      "line_end": 21,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "for item in data[\"findings\"]:\n        assert list(item) == FINDING_FIELDS\n        assert Finding.from_dict(item).to_dict() == item",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-043",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_agent_models.py",
+      "line_start": 22,
+      "line_end": 22,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "assert list(item) == FINDING_FIELDS\n        assert Finding.from_dict(item).to_dict() == item\n    for s in data[\"scanner_statuses\"]:",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-044",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_agent_models.py",
+      "line_start": 24,
+      "line_end": 24,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "for s in data[\"scanner_statuses\"]:\n        assert ScannerStatus.from_dict(s).to_dict() == s\n        assert s[\"status\"] in (\"ok\", \"failed\", \"unavailable\")",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-045",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_agent_models.py",
+      "line_start": 25,
+      "line_end": 25,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "assert ScannerStatus.from_dict(s).to_dict() == s\n        assert s[\"status\"] in (\"ok\", \"failed\", \"unavailable\")",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-046",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_agent_normalize.py",
+      "line_start": 28,
+      "line_end": 28,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "findings = normalize_bandit(BANDIT_RESULTS, CHANGED)\n    assert len(findings) == 1\n    f = findings[0]",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-047",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_agent_normalize.py",
+      "line_start": 30,
+      "line_end": 30,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "f = findings[0]\n    assert (f.tool, f.rule_id, f.file, f.line_start, f.line_end) == (\"bandit\", \"B602\", \"app.py\", 6, 6)\n    assert (f.severity, f.confidence, f.cwe) == (\"high\", \"high\", \"CWE-78\")",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-048",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_agent_normalize.py",
+      "line_start": 31,
+      "line_end": 31,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "assert (f.tool, f.rule_id, f.file, f.line_start, f.line_end) == (\"bandit\", \"B602\", \"app.py\", 6, 6)\n    assert (f.severity, f.confidence, f.cwe) == (\"high\", \"high\", \"CWE-78\")\n    assert f.snippet.endswith(\"subprocess.call(cmd, shell=True)\")",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-049",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_agent_normalize.py",
+      "line_start": 32,
+      "line_end": 32,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "assert (f.severity, f.confidence, f.cwe) == (\"high\", \"high\", \"CWE-78\")\n    assert f.snippet.endswith(\"subprocess.call(cmd, shell=True)\")\n    assert f.sources == [\"bandit\"]",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-050",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_agent_normalize.py",
+      "line_start": 33,
+      "line_end": 33,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "assert f.snippet.endswith(\"subprocess.call(cmd, shell=True)\")\n    assert f.sources == [\"bandit\"]\n    assert (f.verdict, f.status, f.evidence, f.stride) == (\"unvalidated\", \"pending\", \"\", \"\")",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-051",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_agent_normalize.py",
+      "line_start": 34,
+      "line_end": 34,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "assert f.sources == [\"bandit\"]\n    assert (f.verdict, f.status, f.evidence, f.stride) == (\"unvalidated\", \"pending\", \"\", \"\")",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-052",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_agent_normalize.py",
+      "line_start": 39,
+      "line_end": 39,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "item = dict(BANDIT_RESULTS[0], filename=str(tmp_path / \"app.py\"))\n    assert normalize_bandit([item], CHANGED, repo_dir=str(tmp_path))[0].file == \"app.py\"\n    item = dict(BANDIT_RESULTS[0], filename=\".\\\\app.py\")",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-053",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_agent_normalize.py",
+      "line_start": 41,
+      "line_end": 41,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "item = dict(BANDIT_RESULTS[0], filename=\".\\\\app.py\")\n    assert normalize_bandit([item], CHANGED)[0].file == \"app.py\"",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-054",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_agent_normalize.py",
+      "line_start": 57,
+      "line_end": 57,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "findings = normalize_pip_audit(DEPS, {\"requirements.txt\": [(1, 1)]}, REQ_LINES)\n    assert len(findings) == 1  # Werkzeug is line 3 (unchanged), click is transitive\n    f = findings[0]",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-055",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_agent_normalize.py",
+      "line_start": 59,
+      "line_end": 59,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "f = findings[0]\n    assert (f.file, f.line_start, f.line_end) == (\"requirements.txt\", 1, 1)\n    assert f.rule_id == \"PYSEC-2023-62\" and f.cwe == \"CWE-1395\"",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-056",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_agent_normalize.py",
+      "line_start": 60,
+      "line_end": 60,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "assert (f.file, f.line_start, f.line_end) == (\"requirements.txt\", 1, 1)\n    assert f.rule_id == \"PYSEC-2023-62\" and f.cwe == \"CWE-1395\"\n    assert f.snippet == \"Flask==2.0.1\" and f.sources == [\"pip-audit\"]",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-057",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_agent_normalize.py",
+      "line_start": 61,
+      "line_end": 61,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "assert f.rule_id == \"PYSEC-2023-62\" and f.cwe == \"CWE-1395\"\n    assert f.snippet == \"Flask==2.0.1\" and f.sources == [\"pip-audit\"]\n    assert \"CVE-2023-30861\" in f.message and \"2.2.5\" in f.message",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-058",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_agent_normalize.py",
+      "line_start": 62,
+      "line_end": 62,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "assert f.snippet == \"Flask==2.0.1\" and f.sources == [\"pip-audit\"]\n    assert \"CVE-2023-30861\" in f.message and \"2.2.5\" in f.message\n    assert \"\\n\" not in f.message",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-059",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_agent_normalize.py",
+      "line_start": 63,
+      "line_end": 63,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "assert \"CVE-2023-30861\" in f.message and \"2.2.5\" in f.message\n    assert \"\\n\" not in f.message",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-060",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_agent_normalize.py",
+      "line_start": 67,
+      "line_end": 67,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "def test_pip_audit_nothing_changed_means_no_findings():\n    assert normalize_pip_audit(DEPS, {}, REQ_LINES) == []",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-061",
+      "tool": "bandit",
+      "rule_id": "B404",
+      "title": "blacklist",
+      "file": "tests/test_agent_scanners.py",
+      "line_start": 2,
+      "line_end": 2,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-78",
+      "message": "Consider possible security implications associated with the subprocess module.",
+      "snippet": "import json\nimport subprocess\nfrom types import SimpleNamespace",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-062",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_agent_scanners.py",
+      "line_start": 25,
+      "line_end": 25,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "status, results = bandit_mod.run_bandit([\"app.py\"])\n    assert status.status == \"unavailable\" and results == []",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-063",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_agent_scanners.py",
+      "line_start": 32,
+      "line_end": 32,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "[\"app.py\"], runner=fake_runner(stdout=\"Traceback...\", stderr=\"boom\", returncode=2))\n    assert status.status == \"failed\" and results == []",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-064",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_agent_scanners.py",
+      "line_start": 38,
+      "line_end": 38,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "status, _ = bandit_mod.run_bandit([\"app.py\"], runner=fake_runner(exc=FileNotFoundError(\"no bandit\")))\n    assert status.status == \"failed\" and \"could not start\" in status.message",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-065",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_agent_scanners.py",
+      "line_start": 45,
+      "line_end": 45,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "status, _ = bandit_mod.run_bandit([\"app.py\"], timeout=1, runner=fake_runner(exc=exc))\n    assert status.status == \"failed\" and \"timed out\" in status.message",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-066",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_agent_scanners.py",
+      "line_start": 52,
+      "line_end": 52,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "status, results = bandit_mod.run_bandit([\"app.py\"], runner=fake_runner(stdout=payload, returncode=1))\n    assert status.status == \"ok\" and len(results) == 1",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-067",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_agent_scanners.py",
+      "line_start": 59,
+      "line_end": 59,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "status, results = bandit_mod.run_bandit([\"bad.py\", \"ok.py\"], runner=fake_runner(stdout=payload))\n    assert status.status == \"failed\" and \"bad.py\" in status.message and len(results) == 1",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-068",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_agent_scanners.py",
+      "line_start": 64,
+      "line_end": 64,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "status, results = bandit_mod.run_bandit([], runner=fake_runner(exc=AssertionError(\"must not run\")))\n    assert status.status == \"ok\" and results == []",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-069",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_agent_scanners.py",
+      "line_start": 70,
+      "line_end": 70,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "status, deps = pip_mod.run_pip_audit()\n    assert status.status == \"unavailable\" and deps == []",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-070",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_agent_scanners.py",
+      "line_start": 76,
+      "line_end": 76,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "status, deps = pip_mod.run_pip_audit(runner=fake_runner(stdout=\"\", stderr=\"Connection error\", returncode=1))\n    assert status.status == \"failed\" and \"Connection error\" in status.message and deps == []",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-071",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_agent_scanners.py",
+      "line_start": 84,
+      "line_end": 84,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "status, deps = pip_mod.run_pip_audit(runner=fake_runner(stdout=payload, returncode=1))\n        assert status.status == \"ok\" and deps == [dep]",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-072",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_agent_scanners.py",
+      "line_start": 88,
+      "line_end": 88,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "def test_tool_command_returns_none_for_unknown_tool():\n    assert tool_command(\"definitely-not-a-real-tool-xyz\", \"definitely_not_a_module_xyz\") is None",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    }
+  ],
+  "scanner_statuses": [
+    {
+      "name": "bandit",
+      "status": "ok",
+      "message": "scanned 16 file(s)"
+    },
+    {
+      "name": "pip-audit",
+      "status": "ok",
+      "message": "not run: requirements.txt not changed"
+    }
+  ],
+  "not_scanned": [
+    {
+      "tool": "pip-audit",
+      "target": "requirements.txt",
+      "reason": "requirements.txt not changed"
+    }
+  ]
+}

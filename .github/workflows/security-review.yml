@@ -1,0 +1,52 @@
+name: Security Review Agent
+
+# Advisory only: the agent reads the PR diff, runs Bandit and pip-audit, and writes a report.
+# It never edits, commits, pushes or merges anything. A human reviewer decides.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  security-review:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout the PR head with full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0                                   # the base commit must exist for git diff
+          ref: ${{ github.event.pull_request.head.sha }}   # scanners read the working tree
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt -r requirements-agent.txt
+
+      - name: Run the security review agent
+        run: >
+          python -m security_agent.m4_cli pipeline
+          --base ${{ github.event.pull_request.base.sha }}
+          --head ${{ github.event.pull_request.head.sha }}
+          --out security_reports/
+          --repo .
+
+      - name: Show the report in the job summary
+        if: always()
+        run: |
+          if [ -f security_reports/report.md ]; then
+            cat security_reports/report.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "The agent did not produce a report. See the job log." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload the reports as an artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-review-report
+          path: security_reports/
+          if-no-files-found: warn
