@@ -1,0 +1,4 @@
+pytest -q tests/test_member4_agent.py  (AFTER the validate.py fix)
+
+................................................                         [100%]
+48 passed in 0.13s
