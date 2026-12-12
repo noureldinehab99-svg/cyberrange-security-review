@@ -1,0 +1,128 @@
+﻿FFF...FF.FF                                                              [100%]
+================================== FAILURES ===================================
+_________________ test_api_challenge_never_returns_flag_hash __________________
+
+app = <Flask 'app'>, client = <FlaskClient <Flask 'app'>>
+
+    def test_api_challenge_never_returns_flag_hash(app, client):
+        _init(app)
+        login_as(client, "omar")
+        r = client.get("/api/challenge/1")
+        assert r.status_code == 200
+        body = r.get_data(as_text=True)
+>       assert "flag_hash" not in body and "scrypt:" not in body
+E       assert ('flag_hash' not in '{"category"...e Crumbs"}\n'
+E         
+E         'flag_hash' is contained here:
+E           me":null,"flag_hash":"scrypt:32768:8:1$GGAOqXXWlwzo215o$eef2567ed98e8da1ce1250fdd5a9627b66e70e9a8eb82ea9380a9860b8e2cb5587fc62b2dfe8453844aded704d68c7a7cc57c749e782e881f283b0f322306386","hint":"What does the browser send on every request?","id":1,"is_published":1,"points":100,"title":"Cookie Crumbs"}
+E         ?           +++++++++)
+
+tests\test_F07_api_exposure.py:18: AssertionError
+______________ test_api_challenge_hides_unpublished_from_players ______________
+
+app = <Flask 'app'>, client = <FlaskClient <Flask 'app'>>
+
+    def test_api_challenge_hides_unpublished_from_players(app, client):
+        _init(app)
+        login_as(client, "omar")
+>       assert client.get("/api/challenge/3").status_code == 404  # unpublished
+E       AssertionError: assert 200 == 404
+E        +  where 200 = <WrapperTestResponse streamed [200 OK]>.status_code
+E        +    where <WrapperTestResponse streamed [200 OK]> = get('/api/challenge/3')
+E        +      where get = <FlaskClient <Flask 'app'>>.get
+
+tests\test_F07_api_exposure.py:24: AssertionError
+_____________ test_api_challenge_staff_can_see_drafts_but_no_hash _____________
+
+app = <Flask 'app'>, client = <FlaskClient <Flask 'app'>>
+
+    def test_api_challenge_staff_can_see_drafts_but_no_hash(app, client):
+        _init(app)
+        for who in ("sara", "admin"):
+            client.get("/logout")
+            login_as(client, who)
+            r = client.get("/api/challenge/3")
+            assert r.status_code == 200
+>           assert "flag_hash" not in r.get_data(as_text=True)
+E           assert 'flag_hash' not in '{"category"...m Spirit"}\n'
+E             
+E             'flag_hash' is contained here:
+E               me":null,"flag_hash":"scrypt:32768:8:1$7UkDQtiNpMBIIyDE$35849f6642dd2632d939f6668e47c425c39880ad87d34ddb5f86846c44dd176141d6c30441552c41729692525b90ab03daf76563c7ccd2151a740e7efbd3063d","hint":"Compare the UI with what the server enforces.","id":3,"is_published":0,"points":200,"title":"Team Spirit"}
+E             ?           +++++++++
+
+tests\test_F07_api_exposure.py:35: AssertionError
+__________________ test_invite_code_guessing_is_rate_limited __________________
+
+app = <Flask 'app'>, client = <FlaskClient <Flask 'app'>>
+
+    def test_invite_code_guessing_is_rate_limited(app, client):
+        _init(app)
+        login_as(client, "omar")
+        codes = [client.post("/team/join", data={"team_id": 1, "invite_code": f"BAD-{i}"}).status_code for i in range(8)]
+        assert codes[:5] == [302] * 5
+>       assert codes[5:] == [429] * 3
+E       assert [302, 302, 302] == [429, 429, 429]
+E         
+E         At index 0 diff: 302 != 429
+E         Use -v to get more diff
+
+tests\test_F07_api_exposure.py:64: AssertionError
+________________ test_correct_code_is_refused_while_locked_out ________________
+
+app = <Flask 'app'>, client = <FlaskClient <Flask 'app'>>
+
+    def test_correct_code_is_refused_while_locked_out(app, client):
+        _init(app)
+        login_as(client, "omar")
+        for i in range(5):
+            client.post("/team/join", data={"team_id": 1, "invite_code": f"BAD-{i}"})
+>       assert client.post("/team/join", data={"team_id": 1, "invite_code": "NULL-2026"}).status_code == 429
+E       AssertionError: assert 302 == 429
+E        +  where 302 = <WrapperTestResponse streamed [302 FOUND]>.status_code
+E        +    where <WrapperTestResponse streamed [302 FOUND]> = post('/team/join', data={'invite_code': 'NULL-2026', 'team_id': 1})
+E        +      where post = <FlaskClient <Flask 'app'>>.post
+
+tests\test_F07_api_exposure.py:72: AssertionError
+___________ test_guessing_across_different_teams_shares_one_budget ____________
+
+app = <Flask 'app'>, client = <FlaskClient <Flask 'app'>>
+
+    def test_guessing_across_different_teams_shares_one_budget(app, client):
+        _init(app)
+        login_as(client, "omar")
+        statuses = [client.post("/team/join", data={"team_id": 1 + (i % 2), "invite_code": f"BAD-{i}"}).status_code for i in range(7)]
+>       assert statuses[-1] == 429
+E       assert 302 == 429
+
+tests\test_F07_api_exposure.py:90: AssertionError
+________________________ test_empty_code_never_matches ________________________
+
+app = <Flask 'app'>, client = <FlaskClient <Flask 'app'>>
+
+    def test_empty_code_never_matches(app, client):
+        _init(app)
+        with app.app_context():
+            from app import db
+            db().execute("UPDATE teams SET invite_code='' WHERE id=1"); db().commit()
+        login_as(client, "omar")
+        client.post("/team/join", data={"team_id": 1, "invite_code": ""})
+        with app.app_context():
+            from app import db
+>           assert db().execute("SELECT 1 FROM members WHERE team_id=1 AND user_id=3").fetchone() is None
+E           AssertionError: assert <sqlite3.Row object at 0x000001D21873C940> is None
+E            +  where <sqlite3.Row object at 0x000001D21873C940> = <built-in method fetchone of sqlite3.Cursor object at 0x000001D218709BC0>()
+E            +    where <built-in method fetchone of sqlite3.Cursor object at 0x000001D218709BC0> = <sqlite3.Cursor object at 0x000001D218709BC0>.fetchone
+E            +      where <sqlite3.Cursor object at 0x000001D218709BC0> = <built-in method execute of sqlite3.Connection object at 0x000001D21870CB80>('SELECT 1 FROM members WHERE team_id=1 AND user_id=3')
+E            +        where <built-in method execute of sqlite3.Connection object at 0x000001D21870CB80> = <sqlite3.Connection object at 0x000001D21870CB80>.execute
+E            +          where <sqlite3.Connection object at 0x000001D21870CB80> = <function db at 0x000001D218459D20>()
+
+tests\test_F07_api_exposure.py:102: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_F07_api_exposure.py::test_api_challenge_never_returns_flag_hash
+FAILED tests/test_F07_api_exposure.py::test_api_challenge_hides_unpublished_from_players
+FAILED tests/test_F07_api_exposure.py::test_api_challenge_staff_can_see_drafts_but_no_hash
+FAILED tests/test_F07_api_exposure.py::test_invite_code_guessing_is_rate_limited
+FAILED tests/test_F07_api_exposure.py::test_correct_code_is_refused_while_locked_out
+FAILED tests/test_F07_api_exposure.py::test_guessing_across_different_teams_shares_one_budget
+FAILED tests/test_F07_api_exposure.py::test_empty_code_never_matches - Assert...
+7 failed, 4 passed in 7.66s
