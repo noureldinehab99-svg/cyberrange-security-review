@@ -1,0 +1,27 @@
+pytest -q tests/test_F05_flag_submission.py  (BEFORE the fix: regression tests must fail)
+
+E        +  where 302 = <WrapperTestResponse streamed [302 FOUND]>.status_code
+E        +    where <WrapperTestResponse streamed [302 FOUND]> = _submit(<FlaskClient <Flask 'app'>>, flag=('x' * 251))
+tests/test_F05_flag_submission.py:146: AssertionError
+__________ test_legacy_duplicate_solves_are_deduplicated_and_indexed ___________
+app = <Flask 'app'>
+    def test_legacy_duplicate_solves_are_deduplicated_and_indexed(app):
+        import sqlite3
+        app.test_client().get("/login")  # create the isolated test database/schema
+        conn = sqlite3.connect(app.config["DATABASE"])
+>       conn.execute("DROP INDEX uq_solves_team_challenge")
+E       sqlite3.OperationalError: no such index: uq_solves_team_challenge
+tests/test_F05_flag_submission.py:154: OperationalError
+=========================== short test summary info ============================
+FAILED tests/test_F05_flag_submission.py::test_repeated_correct_flag_does_not_duplicate_solve_or_points
+FAILED tests/test_F05_flag_submission.py::test_second_member_of_same_team_cannot_score_same_challenge
+FAILED tests/test_F05_flag_submission.py::test_failed_guess_limit_returns_429_after_configured_attempts
+FAILED tests/test_F05_flag_submission.py::test_failed_guess_limit_is_shared_by_team_members
+FAILED tests/test_F05_flag_submission.py::test_empty_flag_is_rejected_without_submission
+FAILED tests/test_F05_flag_submission.py::test_unpublished_challenge_cannot_be_submitted
+FAILED tests/test_F05_flag_submission.py::test_leaderboard_is_scoped_to_requested_competition
+FAILED tests/test_F05_flag_submission.py::test_unknown_competition_leaderboard_returns_404
+FAILED tests/test_F05_flag_submission.py::test_concurrent_correct_submissions_create_one_solve
+FAILED tests/test_F05_flag_submission.py::test_overlong_flag_is_rejected - As...
+FAILED tests/test_F05_flag_submission.py::test_legacy_duplicate_solves_are_deduplicated_and_indexed
+11 failed, 3 passed in 7.36s

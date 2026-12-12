@@ -1,0 +1,4 @@
+pytest -q tests/test_F05_flag_submission.py  (AFTER the fix: regression tests must pass)
+
+..............                                                           [100%]
+14 passed in 7.30s
