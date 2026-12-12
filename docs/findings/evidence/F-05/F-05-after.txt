@@ -1,0 +1,7 @@
+F-05 AFTER FIX: output of docs/findings/evidence/F-05/repro_f05.py
+Code state: F-05 fix applied. Command (repo root): python docs/findings/evidence/F-05/repro_f05.py
+
+RESULT 1 repeat correct x5 -> solve rows=1, team score=100 (expected 1 row, 100 points)
+RESULT 2 concurrent correct x10 -> solve rows for team 1=1 (expected 1)
+RESULT 3 wrong guesses x30 -> status codes: 5x302 accepted, 25x429 blocked; failed rows stored=5 (expected 5 accepted, 25 blocked)
+RESULT 4 leaderboard of competition 1 shows points from competition 2: False (expected False); GET /leaderboard/999 -> HTTP 404 (expected 404)
