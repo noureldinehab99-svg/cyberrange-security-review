@@ -74,13 +74,13 @@ The ranking and attacker preconditions are detailed in [`docs/prioritization.md`
 | F-06 | Team page/activity IDOR and submitted-flag disclosure | High | Information Disclosure | [Issue #18](https://github.com/noureldinehab99-svg/cyberrange-security-review/issues/18) / [PR #20](https://github.com/noureldinehab99-svg/cyberrange-security-review/pull/20) | Fixed/merged |
 | F-07 | Challenge API flag-hash/draft exposure and invite-code guessing | Medium | Information Disclosure / Spoofing | [Issue #17](https://github.com/noureldinehab99-svg/cyberrange-security-review/issues/17) / [PR #21](https://github.com/noureldinehab99-svg/cyberrange-security-review/pull/21) | Fixed/merged |
 | F-08 | Server-side template injection and unsafe HTML rendering | High | Tampering / Information Disclosure (potential) | [Issue #23](https://github.com/noureldinehab99-svg/cyberrange-security-review/issues/23) / [PR #25](https://github.com/noureldinehab99-svg/cyberrange-security-review/pull/25) | Fix proposed; full CI passed (187 tests), Member 3 review pending |
-| F-09 | SQL injection in challenge Search | Medium | Information Disclosure / Tampering of query semantics | [Issue #24](https://github.com/noureldinehab99-svg/cyberrange-security-review/issues/24) / [PR #26](https://github.com/noureldinehab99-svg/cyberrange-security-review/pull/26) | Fix proposed; full CI passed (186 tests), Member 3 review pending |
+| F-09 | SQL injection in challenge Search | Medium | Information Disclosure / Tampering of query semantics | [Issue #24](https://github.com/noureldinehab99-svg/cyberrange-security-review/issues/24) / [PR #26](https://github.com/noureldinehab99-svg/cyberrange-security-review/pull/26) | Combined safe-template + parameterized SQL update pushed; integrated CI/review pending |
 
 ### 3.1 M6 finding detail
 
 **F-08 — Output rendering.** The old `page()` helper recompiles the generated body with `render_template_string`. Search input and stored values were concatenated into that HTML body. The saved capture `docs/findings/evidence/E-06-search-ssti-49.png` records the harmless expression `{{7*7}}` rendering as `49`. The challenge detail template also used `|safe` for its stored description. The F-08 branch changes affected pages to static Jinja templates with context values, enables autoescaping for those values, and removes `|safe` from the challenge description. This evidence establishes template evaluation, not arbitrary command execution or RCE.
 
-**F-09 — Search SQL injection.** The old Search handler inserted `q` directly into two SQL LIKE predicates using an f-string. PR #26 replaces this with placeholders and bound parameters, limits the query to 100 characters, and caps results at 100. The endpoint is a SELECT; the finding does not claim database writes.
+**F-09 — Search SQL injection.** The old Search handler inserted `q` directly into two SQL LIKE predicates using an f-string. PR #26 is now based on the F-08 feature branch and uses the same static template with `q` and `results` passed as context values. It combines that safe rendering with placeholders and bound SQL parameters, a 100-character query limit, and a 100-result cap. A regression test checks escaping of both the query value and result title. The earlier SQLi-only run passed 186 tests but used an unsafe concatenated HTML response; it is not final acceptance for this combined version. The current integrated PR-head CI is pending. The endpoint is a SELECT; the finding does not claim database writes.
 
 ## 4. Prioritization
 
@@ -96,18 +96,18 @@ The M6 cross-review comments have been posted on both incoming Member 5 pull req
 
 For the new M6 findings:
 - F-08: Issue #23, branch `fix/F-08-output-rendering`, PR #25.
-- F-09: Issue #24, branch `fix/F-09-search-sqli`, PR #26.
-- Member 3 (`samehjana61-sys`) has been requested as reviewer for both PRs. These review requests are not the same as an approval; merge only after the reviewer has completed the required review and GitHub Actions are green.
+- F-09: Issue #24, branch `fix/F-09-search-sqli`, PR #26. PR #26 currently targets the F-08 feature branch, not `main`, so the safe-rendering commit is in its ancestry and the Search route combines both controls. After PR #25 is merged, retarget PR #26 to `main` and rerun CI.
+- Member 3 (`samehjana61-sys`) remains the requested reviewer; the latest commits require a fresh review. A request is not an approval; merge only after review is recorded and GitHub Actions are green.
 
 ## 6. Regression tests and GitHub Actions
 
 The main test workflow `.github/workflows/tests.yml` runs on pushes and pull requests, sets up Python 3.12, installs `requirements.txt`, and runs `pytest -q`.
 
 Verified M6 CI status:
-- **PR #26 / F-09:** `CyberRange checks` completed successfully; its log reports **186 passed in 55.62s**. The associated Security Review Agent workflow also completed successfully. The vulnerable-baseline run failed three F-09 tests (183 passed), showing that SQL predicate manipulation, the missing query-length bound, and the missing result cap were detected.
+- **PR #26 / F-09:** the first isolated SQL-parameterization branch passed 186 tests, but it was found to have reintroduced dynamic HTML concatenation in `/search`. The branch was rebuilt on top of the F-08 branch. The combined route now uses one static Jinja template, bound SQL parameters, a 100-character limit, and a 100-result cap; a fifth test checks escaping of query and result-title values. The integrated PR-head CI is pending. The vulnerable baseline failed three SQLi/input-bound/result-cap tests; this is baseline evidence, not evidence for the integrated fix.
 - **PR #25 / F-08:** the corrected full test run completed successfully with **187 passed in 61.16s**. The associated Security Review Agent workflow also succeeded. A separate vulnerable-baseline run failed all five F-08 regression tests (182 passed), covering the search expression, challenge description, announcement, team/member, and competition/management output paths. The first test attempt contained over-broad assertions that matched an unrelated CSS color literal `#493c22`; those assertions were narrowed before the successful run.
 
-Existing evidence for F-01 through F-07 is recorded under `docs/findings/evidence/`, including before/after test output and reproduction scripts where documented. F-08 reuses the recorded SSTI screenshot as before evidence and adds five regression tests. F-09 adds four regression tests. Do not create or attach a fabricated after-test output; link the actual green Actions run after it completes.
+Existing evidence for F-01 through F-07 is recorded under `docs/findings/evidence/`, including before/after test output and reproduction scripts where documented. F-08 reuses the recorded SSTI screenshot as before evidence and adds five regression tests. F-09 now adds five regression tests, including safe rendering of the search input and result titles. Its earlier four-test CI result is explicitly treated as an intermediate run, not final combined acceptance. Do not create or attach a fabricated after-test output; link the actual green Actions run after it completes.
 
 The separate `.github/workflows/security-review.yml` is an advisory PR workflow: it checks out full history, runs the security agent, appends `report.md` to the job summary, and uploads `security_reports/` as an artifact. Its permissions are read-only for repository contents; it does not commit, push, or merge.
 
@@ -122,7 +122,7 @@ The pipeline has two scanners (Bandit and pip-audit), changed-line filtering, no
 The itemized checklist is in [`docs/final-checklist.md`](final-checklist.md). The remaining manual gates are:
 1. Ask the TA for the missing `PROJECT_BRIEF.md` and confirm whether submission is PDF, repository link, ZIP, or a combination.
 2. Ask the M2 member/TA to resolve the `.tm4` versus requested `.tm7` TMT model discrepancy.
-3. Obtain Member 3 review/approval on PRs #25 and #26, resolve review comments, merge each PR under the repository's review policy, and rerun the full suite on the final main branch. The tested code commits passed CI (PR #25: 187 tests; PR #26: 186 tests); confirm the latest reruns on each current PR head before merging.
+3. Obtain Member 3 review/approval on PR #25 and the updated dependent PR #26; resolve comments, merge PR #25 first, retarget PR #26 to `main`, rerun the full suite on that head, then merge PR #26. The F-08 static-template commit passed 187 tests. The previous isolated SQL-only 186-test run is not acceptance evidence for the new combined Search route.
 4. Hold the required Q&A: every member explains their stage for 10 minutes, followed by questions from other members.
 5. Confirm in the team chat that no other teammate will submit. **Only Member 6 submits, and the team must submit once.**
 
