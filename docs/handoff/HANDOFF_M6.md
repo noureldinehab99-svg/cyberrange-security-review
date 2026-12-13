@@ -6,7 +6,7 @@
 - Created Issue #23 and branch `fix/F-08-output-rendering`; opened PR #25 with five output-rendering regression tests.
 - Created Issue #24 and branch `fix/F-09-search-sqli`; opened PR #26 with four Search SQLi/input-bound/result-cap regression tests.
 - Requested Member 3 (`samehjana61-sys`) to review both F-08/F-09 PRs.
-- Drafted `docs/prioritization.md`, `docs/final-report.md`, `docs/final-checklist.md`, and `docs/final-qa-guide.md` on branch `docs/M6-final-submission`.
+- Drafted `docs/prioritization.md`, `docs/final-report.md`, `docs/final-checklist.md`, `docs/final-qa-guide.md`, and this handoff on branch `docs/M6-final-submission`; opened documentation PR [#27](https://github.com/noureldinehab99-svg/cyberrange-security-review/pull/27).
 - Prepared TMT links for F-08 and F-09 on the F-08 feature branch; these become part of main after PR #25 merges.
 
 ## Where things are
@@ -23,16 +23,16 @@
 - Do not rename `cyberrange.tm4` to `.tm7` without confirming the true TMT file format.
 
 ## Known issues / unfinished work
-1. PR #26 `CyberRange checks` passed: **186 passed in 55.62s**; the Security Review Agent workflow passed. Member 3 review is still requested, not approved.
-2. PR #25's first test run found four over-broad assertions that matched an unrelated CSS color value. The assertions were fixed in commit `db04912e324b51563d7f5b95cbbf8b0b49618466`; its new test workflow must be confirmed green. Member 3 review is still requested, not approved.
+1. PR #26 `CyberRange checks` passed: **186 passed in 55.62s**; the Security Review Agent workflow passed. PR #25's corrected `CyberRange checks` passed: **187 passed in 61.16s**; its Security Review Agent workflow passed. The current docs-only commits triggered another Actions run, so verify the latest head checks before merging.
+2. Member 3 review is still requested, not approved, on PRs #25, #26, and #27.
 3. F-08/F-09 and the final report pack are not yet merged to main. Do not treat the report as the final main-branch handoff until the PRs are merged and the final suite passes.
 4. The project root has no `PROJECT_BRIEF.md` in the inspected file listing; Stage 6 says to ask the TA for it and the submission format.
 5. The plan asks for `cyberrange.tm7`, but the repo has `cyberrange.tm4`; M2/TA must confirm or export the required native model.
 6. The final Q&A is not recorded as held, and no submission has been made.
 
 ## Do this first
-1. Check PR #25's latest `CyberRange checks` result and fix any real failing test.
-2. Obtain Member 3's review/approval on PR #25 and PR #26; resolve comments and merge only with green GitHub Actions.
+1. Verify the latest `CyberRange checks` results on the current PR #25 and PR #26 heads; the tested code commits passed with 187 and 186 tests respectively.
+2. Obtain Member 3's review/approval on PR #25, #26, and #27; resolve comments and merge only with green GitHub Actions.
 3. Merge this documentation PR, then run `pytest -q` on the final `main` and add the actual passing output/Actions link to the evidence/report.
 4. Ask the TA about `PROJECT_BRIEF.md` and the required format, and ask M2/TA to confirm the `.tm4`/`.tm7` discrepancy.
 5. Hold the team Q&A. Confirm in team chat that no one else will submit. Member 6 submits exactly once.

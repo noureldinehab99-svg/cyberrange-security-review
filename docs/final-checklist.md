@@ -11,7 +11,7 @@ Status legend: **Done** = verified in the repository or CI; **Partial** = eviden
 | Done | At least 5 findings validated with reproducible evidence | F-01 through F-07 have regression/evidence records in `docs/findings/evidence/`; see each finding write-up. |
 | Partial | Prioritization lists attacker role, preconditions, impact, affected assets | Draft is in `docs/prioritization.md` on the M6 documentation branch; merge the documentation PR before submission. |
 | Partial | Each fix has a branch, Issue, PR, review comments, meaningful commits | F-01 through F-07 are already merged. F-08/F-09 branches, Issues #23/#24, PRs #25/#26, and commits exist; Member 3 review is requested but not yet approved. |
-| Partial | Regression test for every fix | F-01 through F-07 have regression tests. F-09's full suite passed (186 tests). F-08's corrected full CI rerun must finish green. |
+| Partial | Regression test for every fix | F-01 through F-07 have regression tests. F-09 full suite passed (186 tests); F-08 full suite passed (187 tests). Review/merge both PRs and rerun the final main-branch suite. |
 | Done | GitHub Actions runs tests on every push and pull request | Verified `.github/workflows/tests.yml` triggers on `push` and `pull_request`. |
 | Partial | Complete write-up for every finding | F-01 through F-07 are in main. F-08/F-09 write-ups exist on their feature branches; merge PR #25 and #26 before claiming all nine are on main. |
 | Done | Agent: 2+ scanners, changed lines only, normalization, correlation | Implemented in `security_agent/`; documented in `AGENT_CHALLENGE.md`. |

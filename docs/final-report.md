@@ -73,8 +73,8 @@ The ranking and attacker preconditions are detailed in [`docs/prioritization.md`
 | F-05 | Duplicate team solves and unrestricted flag guessing | High | Tampering / Denial of Service | [Issue #14](https://github.com/noureldinehab99-svg/cyberrange-security-review/issues/14) / [PR #17](https://github.com/noureldinehab99-svg/cyberrange-security-review/pull/17) | Fixed/merged |
 | F-06 | Team page/activity IDOR and submitted-flag disclosure | High | Information Disclosure | [Issue #18](https://github.com/noureldinehab99-svg/cyberrange-security-review/issues/18) / [PR #20](https://github.com/noureldinehab99-svg/cyberrange-security-review/pull/20) | Fixed/merged |
 | F-07 | Challenge API flag-hash/draft exposure and invite-code guessing | Medium | Information Disclosure / Spoofing | [Issue #17](https://github.com/noureldinehab99-svg/cyberrange-security-review/issues/17) / [PR #21](https://github.com/noureldinehab99-svg/cyberrange-security-review/pull/21) | Fixed/merged |
-| F-08 | Server-side template injection and unsafe HTML rendering | High | Tampering / Information Disclosure (potential) | [Issue #23](https://github.com/noureldinehab99-svg/cyberrange-security-review/issues/23) / [PR #25](https://github.com/noureldinehab99-svg/cyberrange-security-review/pull/25) | Fix proposed; CI rerun/review pending |
-| F-09 | SQL injection in challenge Search | Medium | Information Disclosure / Tampering of query semantics | [Issue #24](https://github.com/noureldinehab99-svg/cyberrange-security-review/issues/24) / [PR #26](https://github.com/noureldinehab99-svg/cyberrange-security-review/pull/26) | Fix proposed; CI passed, review pending |
+| F-08 | Server-side template injection and unsafe HTML rendering | High | Tampering / Information Disclosure (potential) | [Issue #23](https://github.com/noureldinehab99-svg/cyberrange-security-review/issues/23) / [PR #25](https://github.com/noureldinehab99-svg/cyberrange-security-review/pull/25) | Fix proposed; full CI passed (187 tests), Member 3 review pending |
+| F-09 | SQL injection in challenge Search | Medium | Information Disclosure / Tampering of query semantics | [Issue #24](https://github.com/noureldinehab99-svg/cyberrange-security-review/issues/24) / [PR #26](https://github.com/noureldinehab99-svg/cyberrange-security-review/pull/26) | Fix proposed; full CI passed (186 tests), Member 3 review pending |
 
 ### 3.1 M6 finding detail
 
@@ -104,8 +104,8 @@ For the new M6 findings:
 The main test workflow `.github/workflows/tests.yml` runs on pushes and pull requests, sets up Python 3.12, installs `requirements.txt`, and runs `pytest -q`.
 
 Verified M6 CI status:
-- **PR #26 / F-09:** `CyberRange checks` completed successfully; its log reports **186 passed in 55.62s**. The associated Security Review Agent workflow also completed successfully.
-- **PR #25 / F-08:** the first test run exposed four over-broad assertions that searched for the substring `49` anywhere in the HTML; the page stylesheet itself contains the unrelated color literal `#493c22`. The assertions were corrected to check the rendered search value and template text instead. A new full test run was started for commit `db04912e324b51563d7f5b95cbbf8b0b49618466`; its final conclusion must be checked before this report is treated as final.
+- **PR #26 / F-09:** `CyberRange checks` completed successfully; its log reports **186 passed in 55.62s**. The associated Security Review Agent workflow also completed successfully. The vulnerable-baseline run failed three F-09 tests (183 passed), showing that SQL predicate manipulation, the missing query-length bound, and the missing result cap were detected.
+- **PR #25 / F-08:** the corrected full test run completed successfully with **187 passed in 61.16s**. The associated Security Review Agent workflow also succeeded. A separate vulnerable-baseline run failed all five F-08 regression tests (182 passed), covering the search expression, challenge description, announcement, team/member, and competition/management output paths. The first test attempt contained over-broad assertions that matched an unrelated CSS color literal `#493c22`; those assertions were narrowed before the successful run.
 
 Existing evidence for F-01 through F-07 is recorded under `docs/findings/evidence/`, including before/after test output and reproduction scripts where documented. F-08 reuses the recorded SSTI screenshot as before evidence and adds five regression tests. F-09 adds four regression tests. Do not create or attach a fabricated after-test output; link the actual green Actions run after it completes.
 
@@ -122,7 +122,7 @@ The pipeline has two scanners (Bandit and pip-audit), changed-line filtering, no
 The itemized checklist is in [`docs/final-checklist.md`](final-checklist.md). The remaining manual gates are:
 1. Ask the TA for the missing `PROJECT_BRIEF.md` and confirm whether submission is PDF, repository link, ZIP, or a combination.
 2. Ask the M2 member/TA to resolve the `.tm4` versus requested `.tm7` TMT model discrepancy.
-3. Confirm the corrected PR #25 Actions run is green, obtain Member 3 review/approval on PRs #25 and #26, resolve review comments, merge each PR under the repository's review policy, and rerun the full suite on the final main branch.
+3. Obtain Member 3 review/approval on PRs #25 and #26, resolve review comments, merge each PR under the repository's review policy, and rerun the full suite on the final main branch. The tested code commits passed CI (PR #25: 187 tests; PR #26: 186 tests); confirm the latest reruns on each current PR head before merging.
 4. Hold the required Q&A: every member explains their stage for 10 minutes, followed by questions from other members.
 5. Confirm in the team chat that no other teammate will submit. **Only Member 6 submits, and the team must submit once.**
 
