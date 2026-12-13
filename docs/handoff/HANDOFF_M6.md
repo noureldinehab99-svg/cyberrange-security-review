@@ -5,7 +5,7 @@
 - Posted two cross-review comments on PR #20 and two on PR #21.
 - Created Issue #23 and branch `fix/F-08-output-rendering`; opened PR #25 with five output-rendering regression tests.
 - Created Issue #24 and branch `fix/F-09-search-sqli`; opened PR #26. After Member 3's feedback, rebuilt PR #26 on top of the F-08 branch so `/search` uses a static Jinja template and parameterized SQL together; it now has five F-09 tests including HTML escaping for query/result titles.
-- Requested Member 3 (`samehjana61-sys`) to review PRs #25/#26/#27; the combined changes require their fresh review.
+- Requested Member 3 (`samehjana61-sys`) to review PRs #25/#26/#27; the combined changes require their fresh review; the review request was re-sent after the update.
 - Drafted `docs/prioritization.md`, `docs/final-report.md`, `docs/final-checklist.md`, `docs/final-qa-guide.md`, and this handoff on branch `docs/M6-final-submission`; opened documentation PR [#27](https://github.com/noureldinehab99-svg/cyberrange-security-review/pull/27).
 - Prepared TMT links for F-08 and F-09 on the F-08 feature branch; these become part of main after PR #25 merges.
 
@@ -23,7 +23,7 @@
 - Do not rename `cyberrange.tm4` to `.tm7` without confirming the true TMT file format.
 
 ## Known issues / unfinished work
-1. PR #25's static-template implementation passed the full suite: **187 passed in 78.07s**. PR #26's earlier parameterization-only commit passed 186 tests, but its HTML concatenation was identified as a regression. PR #26 was rebuilt on top of PR #25 with one static template plus parameterized SQL and an escaping regression test; integrated full CI is now pending.
+1. PR #25's static-template implementation passed the full suite: **187 passed in 78.07s**. PR #26's earlier parameterization-only commit passed 186 tests, but its HTML concatenation was identified as a regression. PR #26 was rebuilt on top of PR #25 with one static template plus parameterized SQL and an escaping regression test; integrated full CI passed **192 tests in 56.34s**. The Security Review Agent passed.
 2. Member 3's review is still requested, not approved, on PRs #25, #26, and #27. Request a fresh review after the latest combined commit.
 3. F-08/F-09 and the final report pack are not yet merged to main. PR #26 currently targets the F-08 feature branch; merge PR #25 first, then retarget PR #26 to main.
 4. The project root has no `PROJECT_BRIEF.md` in the inspected file listing; Stage 6 says to ask the TA for it and the submission format.
@@ -32,7 +32,7 @@
 
 ## Do this first
 1. Confirm PR #25 latest full CI and Member 3 approval. Merge PR #25 first.
-2. Retarget PR #26 from `fix/F-08-output-rendering` to `main`, then rerun the full test suite on the combined F-08/F-09 code and obtain fresh Member 3 approval. The older 186-test F-09 run is not final combined evidence.
+2. Retarget PR #26 from `fix/F-08-output-rendering` to `main`, then rerun obtain fresh Member 3 approval and confirm CI on the latest PR head; the integrated current commit already passed 192 tests. The integrated PR #26 head passed 192 tests; the older 186-test SQL-only run is not final combined evidence.
 3. Obtain Member 3's review/approval on PR #27; resolve comments and merge only with green GitHub Actions.
 4. Merge this documentation PR, then run `pytest -q` on the final `main` and add the actual passing output/Actions link to the evidence/report.
 5. Ask the TA about `PROJECT_BRIEF.md` and the required format, and ask M2/TA to confirm the `.tm4`/`.tm7` discrepancy.
