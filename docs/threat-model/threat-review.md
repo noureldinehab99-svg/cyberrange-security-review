@@ -4,7 +4,7 @@
 
 This review groups the Microsoft Threat Modeling Tool export by **exact threat title**. The supplied export contains **971 generated entries** grouped into **162 distinct titles**. The count in parentheses in the Element(s) column shows how many TMT entries were consolidated into that row; singleton groups are explicitly marked as **(1 TMT entry)**. Repeated entries are grouped so that each title is reviewed once; all distinct interactions for each title are preserved in the interaction register after the main table.
 
-The reviewed implementation is the current GitHub `main` version of `app.py`, which GitHub identifies as **322 lines (290 non-blank lines)**. The line references below use that file's 1-based line numbers. This review includes the M1 login-query and SECRET_KEY changes. It does not treat the original vulnerable starter as the current implementation.
+The reviewed implementation is the M1 baseline at commit f55378d (the origin/main snapshot used for this threat-model export), rather than the later main branch after subsequent finding remediations. The line references below use that baseline's app.py and its 1-based line numbers. This baseline includes the M1 login-query and SECRET_KEY changes; it predates the later F-03–F-07 remediations and the F-08/F-09 changes.
 
 **Status meanings:**
 - **Accepted** — the current code contains the described behavior or a plausible code-level path. Conditional and not-yet-reproduced outcomes are stated explicitly.
