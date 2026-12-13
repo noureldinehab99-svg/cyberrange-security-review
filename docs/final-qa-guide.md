@@ -33,3 +33,8 @@ The project plan requires every member to explain their stage for **10 minutes**
 - Do not say SSTI was proven to yield RCE; the existing evidence only evaluates a harmless expression.
 - The prioritization ranks the vulnerable baseline, while the status column records fixes/PRs.
 - The final report and submission remain provisional until CI, reviews, the Q&A, TA clarification, and single-submission confirmation are complete.
+
+## Completion tracking and final submission
+
+- **Q&A status:** this guide is prepared, but the team session is not yet recorded as completed. Every member must complete the 10-minute stage explanation and answer questions from members covering other stages. Record the completed session in the team chat.
+- **Final submission owner:** Member 6 is responsible for the team's final submission and must submit **once only**. Before uploading, confirm in the team chat that no other member will submit a duplicate copy. The guide itself is preparation material, not evidence that the Q&A or submission has happened.
