@@ -456,10 +456,18 @@ def challenge_file(filename):
 @app.route("/search")
 @login_required
 def search():
-    q = request.args.get("q", "")
-    # F-09 fixes SQL construction separately; this branch fixes output rendering.
-    sql = f"SELECT id,title,category,points FROM challenges WHERE title LIKE '%{q}%' OR category LIKE '%{q}%'"
-    rows = db().execute(sql).fetchall()
+    q = request.args.get("q", "").strip()
+    if len(q) > 100:
+        abort(400, description="Search query is too long (maximum 100 characters).")
+    sql = """
+        SELECT id, title, category, points
+        FROM challenges
+        WHERE title LIKE ? OR category LIKE ?
+        ORDER BY title
+        LIMIT 100
+    """
+    pattern = f"%{q}%"
+    rows = db().execute(sql, (pattern, pattern)).fetchall()
     return page("""
         <h1>Search</h1>
         <form method="get">
