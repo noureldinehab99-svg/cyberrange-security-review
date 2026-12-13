@@ -1,9 +1,9 @@
-# F-09 after-fix test evidence
+# F-09 after-fix evidence — previous isolated implementation (superseded)
 
-GitHub Actions run [#49137099955](https://github.com/noureldinehab99-svg/cyberrange-security-review/actions/runs/49137099955) for commit `e41fede92a2e786bd96aa01369c20f83b8b7a94c`.
+GitHub Actions run [#49137099955](https://github.com/noureldinehab99-svg/cyberrange-security-review/actions/runs/49137099955) for the earlier SQL-parameterization-only commit `e41fede92a2e786bd96aa01369c20f83b8b7a94c`.
 
 Command: `pytest -q`
 
 Result: **186 passed in 55.62s**.
 
-This run includes all four tests in `tests/test_F09_search_sqli.py` and the existing repository test suite.
+**Important:** this earlier run did not include F-08's static-template rendering in the Search route. It proves the SQL parameterization, input-length limit, and result cap on that intermediate branch only. It is not final acceptance evidence for the combined implementation. The combined PR #26 now uses the F-08 static template and adds an escaping regression test; replace this file with the latest current-PR-head result after GitHub Actions passes.
