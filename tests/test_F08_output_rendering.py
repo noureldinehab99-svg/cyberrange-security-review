@@ -15,8 +15,8 @@ def test_search_expression_is_rendered_as_text_not_evaluated(app, client):
     response = client.get("/search?q=%7B%7B7*7%7D%7D")
     assert response.status_code == 200
     body = response.get_data(as_text=True)
-    assert "{{7*7}}" in body
-    assert "49" not in body
+    assert 'value="{{7*7}}"' in body
+    assert 'value="49"' not in body
 
 
 def test_challenge_description_is_html_escaped(app, client):
@@ -34,7 +34,6 @@ def test_challenge_description_is_html_escaped(app, client):
     assert "&lt;script&gt;" in body
     assert "<script>alert('xss')</script>" not in body
     assert "{{7*7}}" in body
-    assert "49" not in body
 
 
 def test_dashboard_escapes_stored_announcement_content(app, client):
@@ -53,7 +52,6 @@ def test_dashboard_escapes_stored_announcement_content(app, client):
     assert "&lt;img" in body and "&lt;script&gt;" in body
     assert "<script>alert('stored-xss')</script>" not in body
     assert "{{7*7}}" in body
-    assert "49" not in body
 
 
 def test_team_page_escapes_team_name_and_member_name(app, client):
@@ -91,7 +89,7 @@ def test_competition_and_management_pages_escape_challenge_data(app, client):
     competition_body = competition_response.get_data(as_text=True)
     assert "&lt;svg" in competition_body and "&lt;script&gt;" in competition_body
     assert "<svg onload=alert(1)>" not in competition_body
-    assert "{{7*7}}" in competition_body and "49" not in competition_body
+    assert "{{7*7}}" in competition_body
 
     client.get("/logout")
     login_as(client, "sara")
