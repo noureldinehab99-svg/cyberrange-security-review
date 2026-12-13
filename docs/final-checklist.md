@@ -21,11 +21,4 @@ Status legend: **Done** = verified in the repository or CI; **Partial** = eviden
 | Done | README, completed AGENT_CHALLENGE, security_reports folder | All are present in repository root. |
 | Open | Every member completes the required Q&A | Each member must explain their stage for 10 minutes and then answer questions from other members. The guide exists, but the session is not recorded as completed; record it in the team chat. |
 
-## Last-mile acceptance
 
-Do not submit until:
-- PR #25 is reviewed, approved, and merged first. Then retarget dependent PR #26 to `main`, verify its integrated full CI and review approval, and merge it. Finally the `main` test run is green.
-- `docs/prioritization.md`, `docs/final-report.md`, `docs/handoff/HANDOFF_M6.md`, and this checklist are merged.
-- Treat the unprovided `PROJECT_BRIEF.md` as an external dependency, not a missing task assigned to Member 6; confirm the submission format before upload.
-- Retain the `.tm4` model based on M2's version clarification; convert only if the TA explicitly requires it.
-- The team confirms in chat that no one else will submit; Member 6 makes exactly one final submission.
