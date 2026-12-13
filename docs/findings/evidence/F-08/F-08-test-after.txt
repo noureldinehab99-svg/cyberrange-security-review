@@ -1,0 +1,11 @@
+# F-08 after-fix test evidence
+
+GitHub Actions [run #49138079537](https://github.com/noureldinehab99-svg/cyberrange-security-review/actions/runs/49138079537) tested the F-08 implementation at PR #25 head commit `f5f0423d3f67795e5a2973e427fe43bb71bba640` on branch `fix/F-08-output-rendering`.
+
+Command: `pytest -q`
+
+Result: **187 passed in 78.07s**.
+
+This run includes all five tests in `tests/test_F08_output_rendering.py` and the existing repository test suite. The earlier **61.16s** value referred to a previous run and is superseded by this successful run on the PR #25 head recorded above. The prior first attempt had four over-broad assertions matching an unrelated CSS color; those assertions were corrected to verify the actual search input and literal Jinja payload instead.
+
+The recorded `{{7*7}}` demonstration proves Jinja expression evaluation only; it does not demonstrate arbitrary code execution or RCE.
