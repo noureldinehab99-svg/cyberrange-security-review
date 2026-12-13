@@ -224,3 +224,11 @@ These are observations from running the application and testing the demo account
 - Team activity API has no team-membership check.
 
 - Logout removes `user_id` but not other session keys.
+
+
+## Stage 6 output-rendering and search findings
+
+The Stage 6 findings are linked in the TMT review:
+- **F-08 — template injection / unsafe HTML rendering:** TMT Search input validation and execution-flow rows, and Manage stored-content rows. The recorded `{{7*7}}` test establishes Jinja expression evaluation only; it does not establish RCE.
+- **F-09 — SQL injection in challenge search:** the Search input-validation row. The original query concatenates `q` into SQL; the F-09 regression test checks that SQL metacharacters are treated as search text.
+- **F-08/F-09 scope:** see `docs/findings/F-08.md` and `docs/findings/F-09.md` for roles, preconditions, assets, impact, remediation, and evidence status.
