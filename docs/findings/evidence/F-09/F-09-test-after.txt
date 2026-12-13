@@ -1,0 +1,18 @@
+# F-09 combined after-fix test evidence
+
+GitHub Actions [run #49144867798](https://github.com/noureldinehab99-svg/cyberrange-security-review/actions/runs/49144867798) successfully tested the integrated PR #26 code at head commit `4ffc6f7243eca716b911630b6bcd3531f801631a` on branch `fix/F-09-search-sqli`.
+
+Command: `pytest -q`
+
+Result: **192 passed in 59.23s**.
+
+This run includes F-08 static-template/output-escaping tests plus the integrated F-09 Search tests for:
+- Boolean SQL injection payload handling.
+- Ordinary search behavior.
+- 100-character input limit.
+- 100-result cap.
+- HTML escaping of the user-controlled query and result title.
+
+The associated Security Review Agent workflow [#49144867768](https://github.com/noureldinehab99-svg/cyberrange-security-review/actions/runs/49144867768) also completed successfully.
+
+The SHA above identifies the implementation commit actually tested by run #49144867798. This evidence-file correction is documentation-only; it does not change the Search implementation or tests. PR #26 remains unmerged and currently depends on PR #25; after PR #25 merges, retarget PR #26 to `main` and rerun the full suite before merge.
