@@ -12,9 +12,7 @@ def _init(app):
 def test_search_expression_is_rendered_as_text_not_evaluated(app, client):
     _init(app)
     login_as(client, "maya")
-
     response = client.get("/search?q=%7B%7B7*7%7D%7D")
-
     assert response.status_code == 200
     body = response.get_data(as_text=True)
     assert "{{7*7}}" in body
@@ -30,9 +28,7 @@ def test_challenge_description_is_html_escaped(app, client):
         )
         db().commit()
     login_as(client, "maya")
-
     response = client.get("/challenge/1")
-
     assert response.status_code == 200
     body = response.get_data(as_text=True)
     assert "&lt;script&gt;" in body
@@ -51,9 +47,7 @@ def test_dashboard_escapes_stored_announcement_content(app, client):
         )
         db().commit()
     login_as(client, "maya")
-
     response = client.get("/dashboard")
-
     assert response.status_code == 200
     body = response.get_data(as_text=True)
     assert "&lt;img" in body and "&lt;script&gt;" in body
@@ -64,6 +58,7 @@ def test_dashboard_escapes_stored_announcement_content(app, client):
 
 def test_team_page_escapes_team_name_and_member_name(app, client):
     _init(app)
+    login_as(client, "maya")
     with app.app_context():
         db().execute(
             "UPDATE teams SET name=? WHERE id=1",
@@ -74,10 +69,7 @@ def test_team_page_escapes_team_name_and_member_name(app, client):
             ("maya <img src=x onerror=alert(1)>",),
         )
         db().commit()
-    login_as(client, "maya")
-
     response = client.get("/team/1")
-
     assert response.status_code == 200
     body = response.get_data(as_text=True)
     assert "&lt;svg" in body and "&lt;img" in body
@@ -94,7 +86,6 @@ def test_competition_and_management_pages_escape_challenge_data(app, client):
         )
         db().commit()
     login_as(client, "maya")
-
     competition_response = client.get("/competition/1")
     assert competition_response.status_code == 200
     competition_body = competition_response.get_data(as_text=True)
