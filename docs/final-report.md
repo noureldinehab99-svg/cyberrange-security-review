@@ -117,13 +117,4 @@ Member 5's `docs/agent-evaluation.md` compares the automated agent against the t
 
 The pipeline has two scanners (Bandit and pip-audit), changed-line filtering, normalization, correlation, contextual validation, STRIDE/severity reasoning, a human-approved false-positive store, Markdown and JSON reports, scanner-status reporting, and a `Not scanned` section. Its output remains marked for human review; the human reviewer decides.
 
-## 8. Final checklist and submission gates
 
-The itemized checklist is in [`docs/final-checklist.md`](final-checklist.md). The remaining manual gates are:
-1. `PROJECT_BRIEF.md` has not been provided; treat it as an external dependency rather than a missing task assigned to Member 6. The required submission format still needs TA confirmation.
-2. Member 2 confirmed that `cyberrange.tm4` was created with an older TMT version. Retain the existing model; do not rename or convert it unless the TA explicitly requires it.
-3. Obtain Member 3 review/approval on PR #25 and the updated dependent PR #26; resolve comments, merge PR #25 first, retarget PR #26 to `main`, rerun the full suite on that head, then merge PR #26. The F-08 static-template commit passed 187 tests. The integrated F-09/combined Search head passed 192 tests; both PRs remain unmerged pending review.
-4. Complete the required Q&A: every member explains their stage for 10 minutes, followed by questions from other members. The guide is prepared, but the session is not yet recorded as completed.
-5. Confirm in the team chat that no other teammate will submit. **Member 6 is the sole final submitter and must make exactly one team submission.**
-
-No TA submission or teammate Q&A is claimed as completed in this report.
