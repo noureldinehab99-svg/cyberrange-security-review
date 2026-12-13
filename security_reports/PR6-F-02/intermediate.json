@@ -1,0 +1,188 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-12T20:42:29+00:00",
+  "base": "266db73",
+  "head": "405929d",
+  "changed_files": {
+    "app.py": [
+      [
+        7,
+        9
+      ]
+    ],
+    "tests/test_F02_session_secret.py": [
+      [
+        1,
+        44
+      ]
+    ]
+  },
+  "findings": [
+    {
+      "id": "SA-001",
+      "tool": "bandit",
+      "rule_id": "B404",
+      "title": "blacklist",
+      "file": "tests/test_F02_session_secret.py",
+      "line_start": 2,
+      "line_end": 2,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-78",
+      "message": "Consider possible security implications associated with the subprocess module.",
+      "snippet": "import os\nimport subprocess\nimport sys",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-002",
+      "tool": "bandit",
+      "rule_id": "B105",
+      "title": "hardcoded password string",
+      "file": "tests/test_F02_session_secret.py",
+      "line_start": 8,
+      "line_end": 8,
+      "severity": "low",
+      "confidence": "medium",
+      "cwe": "CWE-259",
+      "message": "Possible hardcoded password: 'cyberrange-dev-secret-change-me'",
+      "snippet": "OLD_SECRET_KEY = \"cyberrange-dev-secret-change-me\"",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-003",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_F02_session_secret.py",
+      "line_start": 24,
+      "line_end": 24,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "assert response.status_code == 302\n    assert response.location.endswith(\"/login\")",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-004",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_F02_session_secret.py",
+      "line_start": 25,
+      "line_end": 25,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "assert response.status_code == 302\n    assert response.location.endswith(\"/login\")",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-005",
+      "tool": "bandit",
+      "rule_id": "B603",
+      "title": "subprocess without shell equals true",
+      "file": "tests/test_F02_session_secret.py",
+      "line_start": 34,
+      "line_end": 41,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-78",
+      "message": "subprocess call - check for execution of untrusted input.",
+      "snippet": "result = subprocess.run(\n        [sys.executable, \"-c\", \"import app\"],\n        cwd=project_root,\n        env=env,\n        capture_output=True,\n        text=True,\n        check=False,\n    )",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-006",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_F02_session_secret.py",
+      "line_start": 43,
+      "line_end": 43,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "assert result.returncode != 0\n    assert \"SECRET_KEY environment variable must be set.\" in result.stderr",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-007",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_F02_session_secret.py",
+      "line_start": 44,
+      "line_end": 44,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "assert result.returncode != 0\n    assert \"SECRET_KEY environment variable must be set.\" in result.stderr",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    }
+  ],
+  "scanner_statuses": [
+    {
+      "name": "bandit",
+      "status": "ok",
+      "message": "scanned 2 file(s)"
+    },
+    {
+      "name": "pip-audit",
+      "status": "ok",
+      "message": "not run: requirements.txt not changed"
+    }
+  ],
+  "not_scanned": [
+    {
+      "tool": "pip-audit",
+      "target": "requirements.txt",
+      "reason": "requirements.txt not changed"
+    }
+  ]
+}

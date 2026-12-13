@@ -1,0 +1,107 @@
+{
+  "summary": {
+    "total": 3,
+    "suppressed": 0,
+    "pending_review": 3,
+    "by_verdict": {
+      "actionable": 3,
+      "needs_review": 0,
+      "likely_false_positive": 0
+    },
+    "not_scanned": []
+  },
+  "meta": {
+    "base": "43cb84f205d5c112e16afc6173c13038062fa083",
+    "head": "6bdafbd16959e438bda3240cc0f2581a95adb0d6",
+    "generated_at": "2026-12-12T00:53:30+00:00"
+  },
+  "scanner_statuses": [
+    {
+      "name": "bandit",
+      "status": "ok",
+      "message": "scanned 9 file(s)"
+    },
+    {
+      "name": "pip-audit",
+      "status": "ok",
+      "message": "audited 9 dependencies"
+    }
+  ],
+  "findings": [
+    {
+      "id": "SA-001",
+      "tool": "bandit",
+      "rule_id": "B608",
+      "title": "hardcoded sql expressions",
+      "file": "app.py",
+      "line_start": 142,
+      "line_end": 142,
+      "severity": "high",
+      "confidence": "high",
+      "cwe": "CWE-89",
+      "message": "Possible SQL injection vector through string-based query construction.",
+      "snippet": "# Search by username or email.\n        sql = \"SELECT * FROM users WHERE username = '%s' OR email = '%s'\" % (identity, identity)\n        user=db().execute(sql).fetchone()",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "actionable",
+      "evidence": "SQL text is dynamically constructed and the surrounding code shows user-controlled input or a variable query passed to execute().\nSeverity rationale: Attacker-controlled input reaches a dangerous operation, supporting high potential impact.\nConfidence rationale: The surrounding source lines support the actionable verdict.",
+      "stride": "Tampering",
+      "status": "pending",
+      "stride_reason": "SQL injection can alter database queries and the records they modify or return.",
+      "potential_impact": "An attacker may read, modify, or delete database records and potentially bypass application logic.",
+      "recommended_remediation": "Use parameterized queries for all user-controlled values; never build SQL with string formatting or concatenation.",
+      "context": "def login():\n    if request.method==\"POST\":\n        identity=request.form.get(\"identity\",\"\").strip()\n        password=request.form.get(\"password\",\"\")\n        # Search by username or email.\n        sql = \"SELECT * FROM users WHERE username = '%s' OR email = '%s'\" % (identity, identity)\n        user=db().execute(sql).fetchone()\n        if user and check_password_hash(user[\"password_hash\"],password):\n            session[\"user_id\"]=user[\"id\"]; session[\"role\"]=user[\"role\"]\n            return redirect(\"/dashboard\")\n        flash(\"Invalid credentials.\")"
+    },
+    {
+      "id": "SA-002",
+      "tool": "pip-audit",
+      "rule_id": "PYSEC-2023-62",
+      "title": "Vulnerable dependency: flask 2.0.0",
+      "file": "requirements.txt",
+      "line_start": 1,
+      "line_end": 1,
+      "severity": "medium",
+      "confidence": "high",
+      "cwe": "CWE-1395",
+      "message": "flask 2.0.0 has known vulnerability PYSEC-2023-62 (GHSA-m2qf-hxjv-5gpq, CVE-2023-30861). Fix versions: 2.2.5, 2.3.2. When all of the following conditions are met, a response containing data intended for one client may be cached and subsequently sent by a proxy to other clients. If the proxy also caches `Set-Cookie` headers, it may send one client's `session` cookie to other clients. The severity depends on the app Also reported by: pip-audit PYSEC-2023-62; pip-audit PYSEC-2026-2151; pip-audit PYSEC-2026-2151.",
+      "snippet": "Flask==2.0.0",
+      "sources": [
+        "pip-audit"
+      ],
+      "verdict": "actionable",
+      "evidence": "pip-audit identified a known vulnerability and the changed manifest line matches the affected package.\nSeverity rationale: The dependency vulnerability weakness has a baseline impact of medium.\nConfidence rationale: The surrounding source lines support the actionable verdict.",
+      "stride": "Tampering",
+      "status": "pending",
+      "stride_reason": "A vulnerable dependency may allow attacker-controlled modification or execution within the application.",
+      "potential_impact": "A known vulnerable third-party package may expose the application to its documented attack path.",
+      "recommended_remediation": "Upgrade the affected dependency to a fixed supported version and pin/monitor dependencies.",
+      "context": "Flask==2.0.0\nWerkzeug==2.0.0\npytest==8.3.4"
+    },
+    {
+      "id": "SA-003",
+      "tool": "pip-audit",
+      "rule_id": "PYSEC-2022-203",
+      "title": "Vulnerable dependency: werkzeug 2.0.0",
+      "file": "requirements.txt",
+      "line_start": 2,
+      "line_end": 2,
+      "severity": "medium",
+      "confidence": "high",
+      "cwe": "CWE-1395",
+      "message": "werkzeug 2.0.0 has known vulnerability PYSEC-2022-203 (CVE-2022-29361). Fix versions: 2.1.1. ** DISPUTED ** Improper parsing of HTTP requests in Pallets Werkzeug v2.1.0 and below allows attackers to perform HTTP Request Smuggling using a crafted HTTP request with multiple requests included inside the body. NOTE: the vendor's position is that this behavior can only occur in unsupported confi Also reported by: pip-audit PYSEC-2023-57; pip-audit PYSEC-2023-58; pip-audit PYSEC-2023-58; pip-audit PYSEC-2023-57; pip-audit PYSEC-2023-221; pip-audit PYSEC-2023-221; pip-audit PYSEC-2026-2043; pip-audit PYSEC-2026-2045; pip-audit PYSEC-2026-1860; pip-audit PYSEC-2026-2046; pip-audit PYSEC-2026-2044; pip-audit PYSEC-2026-2320; pip-audit PYSEC-2026-2046; pip-audit PYSEC-2026-2045; pip-audit PYSEC-2026-2044; pip-audit PYSEC-2026-2043; pip-audit PYSEC-2026-2320; pip-audit PYSEC-2026-3417; pip-audit PYSEC-2026-4312.",
+      "snippet": "Werkzeug==2.0.0",
+      "sources": [
+        "pip-audit"
+      ],
+      "verdict": "actionable",
+      "evidence": "pip-audit identified a known vulnerability and the changed manifest line matches the affected package.\nSeverity rationale: The dependency vulnerability weakness has a baseline impact of medium.\nConfidence rationale: The surrounding source lines support the actionable verdict.",
+      "stride": "Tampering",
+      "status": "pending",
+      "stride_reason": "A vulnerable dependency may allow attacker-controlled modification or execution within the application.",
+      "potential_impact": "A known vulnerable third-party package may expose the application to its documented attack path.",
+      "recommended_remediation": "Upgrade the affected dependency to a fixed supported version and pin/monitor dependencies.",
+      "context": "Flask==2.0.0\nWerkzeug==2.0.0\npytest==8.3.4"
+    }
+  ]
+}

@@ -1,0 +1,422 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-12T18:15:49+00:00",
+  "base": "4e5062e8334bb4488f9a466f2ddfc2f175a3c711",
+  "head": "c47b00d848a9ecb939133cc50b98d36dbf4312b7",
+  "changed_files": {
+    "app.py": [
+      [
+        1,
+        1
+      ],
+      [
+        17,
+        19
+      ],
+      [
+        57,
+        58
+      ],
+      [
+        349,
+        355
+      ],
+      [
+        357,
+        361
+      ],
+      [
+        446,
+        453
+      ],
+      [
+        465,
+        465
+      ]
+    ],
+    "tests/test_F07_api_exposure.py": [
+      [
+        1,
+        102
+      ]
+    ]
+  },
+  "findings": [
+    {
+      "id": "SA-001",
+      "tool": "bandit",
+      "rule_id": "B201",
+      "title": "flask debug true",
+      "file": "app.py",
+      "line_start": 465,
+      "line_end": 465,
+      "severity": "high",
+      "confidence": "medium",
+      "cwe": "CWE-94",
+      "message": "A Flask app appears to be run with debug=True, which exposes the Werkzeug debugger and allows the execution of arbitrary code.",
+      "snippet": "with app.app_context(): setup()\n    app.run(host=\"127.0.0.1\",port=5000,debug=True)",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-002",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_F07_api_exposure.py",
+      "line_start": 16,
+      "line_end": 16,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "r = client.get(\"/api/challenge/1\")\n    assert r.status_code == 200\n    body = r.get_data(as_text=True)",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-003",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_F07_api_exposure.py",
+      "line_start": 18,
+      "line_end": 18,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "body = r.get_data(as_text=True)\n    assert \"flag_hash\" not in body and \"scrypt:\" not in body",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-004",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_F07_api_exposure.py",
+      "line_start": 24,
+      "line_end": 24,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "login_as(client, \"omar\")\n    assert client.get(\"/api/challenge/3\").status_code == 404  # unpublished\n    assert client.get(\"/api/challenge/999\").status_code == 404  # missing: same answer",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-005",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_F07_api_exposure.py",
+      "line_start": 25,
+      "line_end": 25,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "assert client.get(\"/api/challenge/3\").status_code == 404  # unpublished\n    assert client.get(\"/api/challenge/999\").status_code == 404  # missing: same answer",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-006",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_F07_api_exposure.py",
+      "line_start": 34,
+      "line_end": 34,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "r = client.get(\"/api/challenge/3\")\n        assert r.status_code == 200\n        assert \"flag_hash\" not in r.get_data(as_text=True)",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-007",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_F07_api_exposure.py",
+      "line_start": 35,
+      "line_end": 35,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "assert r.status_code == 200\n        assert \"flag_hash\" not in r.get_data(as_text=True)",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-008",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_F07_api_exposure.py",
+      "line_start": 42,
+      "line_end": 42,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "data = client.get(\"/api/challenge/1\").get_json()\n    assert data[\"title\"] == \"Cookie Crumbs\" and data[\"points\"] == 100",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-009",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_F07_api_exposure.py",
+      "line_start": 47,
+      "line_end": 47,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "_init(app)\n    assert client.get(\"/api/challenge/1\").status_code == 302",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-010",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_F07_api_exposure.py",
+      "line_start": 55,
+      "line_end": 55,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "r = client.post(\"/team/join\", data={\"team_id\": 1, \"invite_code\": \"NULL-2026\"})\n    assert r.status_code == 302 and r.headers[\"Location\"].endswith(\"/team/1\")\n    assert client.get(\"/team/1\").status_code in (200, 404)  # 200 once F-06 is merged",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-011",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_F07_api_exposure.py",
+      "line_start": 56,
+      "line_end": 56,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "assert r.status_code == 302 and r.headers[\"Location\"].endswith(\"/team/1\")\n    assert client.get(\"/team/1\").status_code in (200, 404)  # 200 once F-06 is merged",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-012",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_F07_api_exposure.py",
+      "line_start": 63,
+      "line_end": 63,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "codes = [client.post(\"/team/join\", data={\"team_id\": 1, \"invite_code\": f\"BAD-{i}\"}).status_code for i in range(8)]\n    assert codes[:5] == [302] * 5\n    assert codes[5:] == [429] * 3",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-013",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_F07_api_exposure.py",
+      "line_start": 64,
+      "line_end": 64,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "assert codes[:5] == [302] * 5\n    assert codes[5:] == [429] * 3",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-014",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_F07_api_exposure.py",
+      "line_start": 72,
+      "line_end": 72,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "client.post(\"/team/join\", data={\"team_id\": 1, \"invite_code\": f\"BAD-{i}\"})\n    assert client.post(\"/team/join\", data={\"team_id\": 1, \"invite_code\": \"NULL-2026\"}).status_code == 429",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-015",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_F07_api_exposure.py",
+      "line_start": 83,
+      "line_end": 83,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "r = client.post(\"/team/join\", data={\"team_id\": 2, \"invite_code\": \"PACKET-2026\"})\n    assert r.status_code == 302",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-016",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_F07_api_exposure.py",
+      "line_start": 90,
+      "line_end": 90,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "statuses = [client.post(\"/team/join\", data={\"team_id\": 1 + (i % 2), \"invite_code\": f\"BAD-{i}\"}).status_code for i in range(7)]\n    assert statuses[-1] == 429",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    },
+    {
+      "id": "SA-017",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_F07_api_exposure.py",
+      "line_start": 102,
+      "line_end": 102,
+      "severity": "low",
+      "confidence": "high",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "from app import db\n        assert db().execute(\"SELECT 1 FROM members WHERE team_id=1 AND user_id=3\").fetchone() is None",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    }
+  ],
+  "scanner_statuses": [
+    {
+      "name": "bandit",
+      "status": "ok",
+      "message": "scanned 2 file(s)"
+    },
+    {
+      "name": "pip-audit",
+      "status": "ok",
+      "message": "not run: requirements.txt not changed"
+    }
+  ],
+  "not_scanned": [
+    {
+      "tool": "pip-audit",
+      "target": "requirements.txt",
+      "reason": "requirements.txt not changed"
+    }
+  ]
+}

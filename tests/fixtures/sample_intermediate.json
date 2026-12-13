@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-01-01T00:00:00+00:00",
+  "base": "1111111111111111111111111111111111111111",
+  "head": "2222222222222222222222222222222222222222",
+  "changed_files": {
+    "app.py": [[250, 255]],
+    "requirements.txt": [[1, 1]]
+  },
+  "findings": [
+    {
+      "id": "SA-001",
+      "tool": "bandit",
+      "rule_id": "B608",
+      "title": "hardcoded sql expressions",
+      "file": "app.py",
+      "line_start": 258,
+      "line_end": 258,
+      "severity": "medium",
+      "confidence": "medium",
+      "cwe": "CWE-89",
+      "message": "Possible SQL injection vector through string-based query construction.",
+      "snippet": "sql=f\"SELECT id,title FROM challenges WHERE title LIKE '%{q}%'\"",
+      "sources": ["bandit"],
+      "verdict": "unvalidated",
+      "evidence": "",
+      "stride": "",
+      "status": "pending"
+    }
+  ],
+  "scanner_statuses": [
+    {"name": "bandit", "status": "ok", "message": "scanned 1 file(s)"},
+    {"name": "pip-audit", "status": "unavailable", "message": "pip-audit is not installed (pip install pip-audit)"}
+  ],
+  "not_scanned": [
+    {"tool": "pip-audit", "target": "requirements.txt", "reason": "pip-audit is not installed (pip install pip-audit)"}
+  ]
+}

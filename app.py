@@ -1,14 +1,22 @@
-import os, sqlite3
+import hmac, os, sqlite3, uuid
 from functools import wraps
 from flask import Flask, g, request, session, redirect, url_for, flash, jsonify, abort, send_file, render_template_string, current_app
 from werkzeug.security import generate_password_hash, check_password_hash
-
+from werkzeug.utils import secure_filename, safe_join
 app = Flask(__name__)
 app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY")
 if not app.config["SECRET_KEY"]:
     raise RuntimeError("SECRET_KEY environment variable must be set.")
 app.config["DATABASE"] = os.path.join(app.root_path, "instance", "cyberrange.sqlite")
 app.config["UPLOAD_FOLDER"] = os.path.join(app.root_path, "instance", "uploads")
+app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024  # F-04: 10 MB upload limit
+ALLOWED_EXTENSIONS = {"txt", "zip", "png", "jpg", "jpeg", "pdf", "pcap", "bin", "7z", "gz"}
+# F-05 policy: at most five incorrect guesses per team/challenge in five minutes.
+app.config.setdefault("FLAG_MAX_FAILED_ATTEMPTS", 5)
+app.config.setdefault("FLAG_RATE_LIMIT_WINDOW_SECONDS", 300)
+# F-07 policy: at most five wrong invite codes per user in five minutes.
+app.config.setdefault("JOIN_MAX_FAILED_ATTEMPTS", 5)
+app.config.setdefault("JOIN_RATE_LIMIT_WINDOW_SECONDS", 300)
 os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
 
 LAYOUT = """
@@ -46,6 +54,8 @@ CREATE TABLE IF NOT EXISTS submissions(id INTEGER PRIMARY KEY, user_id INTEGER, 
 CREATE TABLE IF NOT EXISTS solves(id INTEGER PRIMARY KEY, team_id INTEGER, challenge_id INTEGER,
  points_awarded INTEGER, solved_at TEXT DEFAULT CURRENT_TIMESTAMP);
 CREATE TABLE IF NOT EXISTS announcements(id INTEGER PRIMARY KEY, author_id INTEGER, title TEXT, body TEXT);
+CREATE TABLE IF NOT EXISTS join_attempts(id INTEGER PRIMARY KEY, user_id INTEGER, team_id INTEGER,
+ attempted_at TEXT DEFAULT CURRENT_TIMESTAMP);
 """
 
 def db():
@@ -62,6 +72,27 @@ def close_db(exc):
 def setup():
     conn = db()
     conn.executescript(SCHEMA)
+    # F-05 migration: clean legacy duplicates once, then enforce one solve/team/challenge.
+    unique_index = conn.execute("""
+        SELECT 1 FROM sqlite_master
+        WHERE type = 'index' AND name = 'uq_solves_team_challenge'
+    """).fetchone()
+    if not unique_index:
+        conn.execute("""
+            DELETE FROM solves
+            WHERE id NOT IN (
+                SELECT MIN(id) FROM solves GROUP BY team_id, challenge_id
+            )
+        """)
+        conn.execute("""
+            CREATE UNIQUE INDEX IF NOT EXISTS uq_solves_team_challenge
+            ON solves(team_id, challenge_id)
+        """)
+    conn.execute("""
+        CREATE INDEX IF NOT EXISTS ix_submissions_team_challenge_time
+        ON submissions(team_id, challenge_id, submitted_at)
+    """)
+    conn.commit()
     if conn.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 0:
         demo = [
             ("admin","admin@cyberrange.local","AdminPass!2026","admin"),
@@ -107,6 +138,18 @@ def role_required(*roles):
             return fn(*args, **kwargs)
         return wrapper
     return deco
+
+def current_role():
+    row = db().execute("SELECT role FROM users WHERE id=?", (session.get("user_id"),)).fetchone()
+    return row["role"] if row else None
+
+def can_view_team(team_id):
+    """F-06: only members of the team (or an admin) may see its data."""
+    if current_role() == "admin":
+        return True
+    row = db().execute("SELECT 1 FROM members WHERE team_id=? AND user_id=?",
+                       (team_id, session.get("user_id"))).fetchone()
+    return row is not None
 
 @app.before_request
 def initialize():
@@ -193,35 +236,121 @@ def challenge(challenge_id):
 @app.route("/submit/<int:challenge_id>", methods=["POST"])
 @login_required
 def submit(challenge_id):
-    conn=db(); c=conn.execute("SELECT * FROM challenges WHERE id=?",(challenge_id,)).fetchone()
-    if not c: abort(404)
-    team=conn.execute("SELECT t.* FROM teams t JOIN members m ON m.team_id=t.id WHERE m.user_id=? LIMIT 1",(session["user_id"],)).fetchone()
-    if not team: flash("Join a team first."); return redirect(f"/challenge/{challenge_id}")
-    flag=request.form.get("flag","").strip()
-    correct=check_password_hash(c["flag_hash"],flag)
-    conn.execute("INSERT INTO submissions(user_id,team_id,challenge_id,submitted_flag,is_correct) VALUES(?,?,?,?,?)",
-                 (session["user_id"],team["id"],challenge_id,flag[:250],int(correct)))
-    if correct:
-        conn.execute("INSERT INTO solves(team_id,challenge_id,points_awarded) VALUES(?,?,?)",
-                     (team["id"],challenge_id,c["points"]))
-        flash("Correct flag! Points added.")
-    else: flash("Incorrect flag.")
-    conn.commit()
+    conn = db()
+    flag = request.form.get("flag", "").strip()
+    if not flag:
+        flash("Flag cannot be empty.")
+        return redirect(f"/challenge/{challenge_id}")
+    if len(flag) > 250:
+        abort(400, description="Flag is too long.")
+
+    # Serialize the check-count-insert sequence so simultaneous guesses cannot bypass limits.
+    conn.execute("BEGIN IMMEDIATE")
+    try:
+        challenge_row = conn.execute("""
+            SELECT ch.*, c.status AS competition_status
+            FROM challenges ch
+            JOIN competitions c ON c.id = ch.competition_id
+            WHERE ch.id = ?
+        """, (challenge_id,)).fetchone()
+        if not challenge_row:
+            abort(404)
+        if not challenge_row["is_published"] or challenge_row["competition_status"] != "open":
+            abort(404)
+
+        team = conn.execute("""
+            SELECT t.* FROM teams t
+            JOIN members m ON m.team_id = t.id
+            WHERE m.user_id = ?
+            ORDER BY t.id LIMIT 1
+        """, (session["user_id"],)).fetchone()
+        if not team:
+            conn.rollback()
+            flash("Join a team first.")
+            return redirect(f"/challenge/{challenge_id}")
+
+        # A team that already solved this challenge gains nothing from more submissions, so they are
+        # ignored: no new submission row, no points, and the guess limit is not consumed.
+        already_solved = conn.execute(
+            "SELECT 1 FROM solves WHERE team_id = ? AND challenge_id = ?", (team["id"], challenge_id)
+        ).fetchone()
+        if already_solved:
+            conn.rollback()
+            flash("This team has already solved this challenge.")
+            return redirect(f"/challenge/{challenge_id}")
+
+        max_attempts = max(1, int(current_app.config.get("FLAG_MAX_FAILED_ATTEMPTS", 5)))
+        window_seconds = max(1, int(current_app.config.get("FLAG_RATE_LIMIT_WINDOW_SECONDS", 300)))
+        window_modifier = f"-{window_seconds} seconds"
+        recent_failures = conn.execute("""
+            SELECT COUNT(*) FROM submissions
+            WHERE team_id = ? AND challenge_id = ? AND is_correct = 0
+              AND submitted_at >= datetime('now', ?)
+        """, (team["id"], challenge_id, window_modifier)).fetchone()[0]
+        if recent_failures >= max_attempts:
+            conn.rollback()
+            abort(429, description=(
+                f"Too many incorrect flag attempts. Try again after {window_seconds} seconds."
+            ))
+
+        correct = check_password_hash(challenge_row["flag_hash"], flag)
+        conn.execute("""
+            INSERT INTO submissions(user_id, team_id, challenge_id, submitted_flag, is_correct)
+            VALUES(?,?,?,?,?)
+        """, (session["user_id"], team["id"], challenge_id, flag, int(correct)))
+
+        if correct:
+            points = max(0, int(challenge_row["points"] or 0))
+            inserted = conn.execute("""
+                INSERT OR IGNORE INTO solves(team_id, challenge_id, points_awarded)
+                VALUES(?,?,?)
+            """, (team["id"], challenge_id, points))
+            if inserted.rowcount == 1:
+                flash("Correct flag! Points added.")
+            else:
+                flash("This team has already solved this challenge.")
+        else:
+            flash("Incorrect flag.")
+        conn.commit()
+    except Exception:
+        if conn.in_transaction:
+            conn.rollback()
+        raise
     return redirect(f"/challenge/{challenge_id}")
+
 
 @app.route("/leaderboard/<int:cid>")
 @login_required
 def leaderboard(cid):
-    rows=db().execute("""SELECT t.name,COALESCE(SUM(s.points_awarded),0) score FROM teams t
-      LEFT JOIN solves s ON s.team_id=t.id GROUP BY t.id ORDER BY score DESC""").fetchall()
-    return page("<h1>Leaderboard</h1><table><tr><th>Team</th><th>Score</th></tr>"+
-                "".join(f"<tr><td>{r['name']}</td><td>{r['score']}</td></tr>" for r in rows)+"</table>")
+    competition_row = db().execute(
+        "SELECT id, name FROM competitions WHERE id = ?", (cid,)
+    ).fetchone()
+    if not competition_row:
+        abort(404)
+    rows = db().execute("""
+        SELECT t.name, COALESCE(SUM(s.points_awarded), 0) AS score
+        FROM teams t
+        LEFT JOIN solves s
+          ON s.team_id = t.id
+         AND s.challenge_id IN (
+             SELECT id FROM challenges WHERE competition_id = ?
+         )
+        GROUP BY t.id, t.name
+        ORDER BY score DESC, t.name ASC
+    """, (cid,)).fetchall()
+    return page("""
+        <h1>{{ competition_name }} Leaderboard</h1>
+        <table><tr><th>Team</th><th>Score</th></tr>
+        {% for row in rows %}<tr><td>{{ row.name }}</td><td>{{ row.score }}</td></tr>{% endfor %}
+        </table>
+    """, competition_name=competition_row["name"], rows=rows)
+
 
 @app.route("/team/<int:team_id>")
 @login_required
 def team_detail(team_id):
     t=db().execute("SELECT * FROM teams WHERE id=?",(team_id,)).fetchone()
-    if not t: abort(404)
+    if not t or not can_view_team(team_id): abort(404)  # F-06: members only; same 404 for unknown teams
     members=db().execute("SELECT users.username,members.member_role FROM members JOIN users ON users.id=members.user_id WHERE members.team_id=?",(team_id,)).fetchall()
     return page("<h1>Team: "+t["name"]+"</h1><ul>"+"".join(f"<li>{m['username']} — {m['member_role']}</li>" for m in members)+"</ul><a href=/api/team/"+str(team_id)+"/activity>Activity API</a>")
 
@@ -229,8 +358,19 @@ def team_detail(team_id):
 @login_required
 def join_team():
     team_id=request.form.get("team_id",type=int); code=request.form.get("invite_code","")
+    # F-07: limit invite-code guessing per user (across all teams)
+    max_attempts=max(1,int(current_app.config.get("JOIN_MAX_FAILED_ATTEMPTS",5)))
+    window=max(1,int(current_app.config.get("JOIN_RATE_LIMIT_WINDOW_SECONDS",300)))
+    recent=db().execute("SELECT COUNT(*) FROM join_attempts WHERE user_id=? AND attempted_at >= datetime('now', ?)",
+                        (session["user_id"],f"-{window} seconds")).fetchone()[0]
+    if recent>=max_attempts:
+        abort(429,description=f"Too many wrong invite codes. Try again after {window} seconds.")
     t=db().execute("SELECT * FROM teams WHERE id=?",(team_id,)).fetchone()
-    if not t or t["invite_code"]!=code: flash("Invalid invite."); return redirect("/dashboard")
+    stored=(t["invite_code"] or "") if t else ""
+    # F-07: constant-time comparison, and an empty stored code can never match
+    if not t or not stored or not hmac.compare_digest(stored.encode(),code.encode()):
+        db().execute("INSERT INTO join_attempts(user_id,team_id) VALUES(?,?)",(session["user_id"],team_id))
+        db().commit(); flash("Invalid invite."); return redirect("/dashboard")
     db().execute("INSERT OR IGNORE INTO members(team_id,user_id) VALUES(?,?)",(team_id,session["user_id"]))
     db().commit(); return redirect(f"/team/{team_id}")
 
@@ -248,9 +388,17 @@ def profile():
 @app.route("/challenge-file/<path:filename>")
 @login_required
 def challenge_file(filename):
-    path=os.path.join(app.config["UPLOAD_FOLDER"],filename)
-    if not os.path.exists(path): abort(404)
-    return send_file(path,as_attachment=True)
+    path = safe_join(app.config["UPLOAD_FOLDER"], filename)  # F-04: None if it escapes the folder
+    if path is None: abort(404)
+    # F-04: resolve symlinks, then make sure the real file is still inside the real uploads folder
+    root = os.path.realpath(app.config["UPLOAD_FOLDER"])
+    real = os.path.realpath(path)
+    try:
+        inside = os.path.commonpath([root, real]) == root
+    except ValueError:  # e.g. different drives on Windows
+        inside = False
+    if not inside or not os.path.isfile(real): abort(404)
+    return send_file(real, as_attachment=True, download_name=os.path.basename(path))
 
 @app.route("/search")
 @login_required
@@ -274,8 +422,11 @@ def new_challenge():
     if request.method=="POST":
         f=request.files.get("file"); filename=None
         if f and f.filename:
-            filename=f.filename
-            f.save(os.path.join(app.config["UPLOAD_FOLDER"],filename))
+            safe = secure_filename(f.filename)  # F-04: strip any path components
+            if "." not in safe or safe.rsplit(".", 1)[1].lower() not in ALLOWED_EXTENSIONS:
+                abort(400)
+            filename = uuid.uuid4().hex[:8] + "_" + safe  # F-04: never overwrite existing files
+            f.save(os.path.join(app.config["UPLOAD_FOLDER"], filename))
         db().execute("""INSERT INTO challenges(competition_id,title,category,description,points,flag_hash,hint,file_name,is_published)
           VALUES(1,?,?,?,?,?,?,?,1)""",
           (request.form.get("title"),request.form.get("category"),request.form.get("description"),
@@ -304,14 +455,21 @@ def api_me():
 @app.route("/api/challenge/<int:cid>")
 @login_required
 def api_challenge(cid):
-    c=db().execute("SELECT * FROM challenges WHERE id=?",(cid,)).fetchone()
-    if not c: abort(404)
-    return jsonify(dict(c))
+    c=db().execute("SELECT id,competition_id,title,category,description,points,hint,file_name,is_published FROM challenges WHERE id=?",(cid,)).fetchone()
+    # F-07: players only see published challenges; admin/author may see drafts. flag_hash is never returned.
+    role=db().execute("SELECT role FROM users WHERE id=?",(session["user_id"],)).fetchone()
+    is_staff=bool(role) and role["role"] in ("admin","author")
+    if not c or (not c["is_published"] and not is_staff): abort(404)
+    data=dict(c)
+    if not is_staff: data.pop("is_published")
+    return jsonify(data)
 
 @app.route("/api/team/<int:tid>/activity")
 @login_required
 def api_team_activity(tid):
-    rows=db().execute("""SELECT submissions.id,users.username,submissions.submitted_flag,
+    # F-06: members only (admins too); never return the submitted flag text.
+    if not can_view_team(tid): abort(404)
+    rows=db().execute("""SELECT submissions.id,users.username,submissions.challenge_id,
       submissions.is_correct,submissions.submitted_at FROM submissions JOIN users
       ON users.id=submissions.user_id WHERE submissions.team_id=? ORDER BY submissions.id DESC""",(tid,)).fetchall()
     return jsonify([dict(r) for r in rows])

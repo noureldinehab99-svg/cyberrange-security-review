@@ -1,0 +1,213 @@
+{
+  "summary": {
+    "total": 7,
+    "suppressed": 0,
+    "pending_review": 7,
+    "by_verdict": {
+      "actionable": 0,
+      "needs_review": 0,
+      "likely_false_positive": 7
+    },
+    "not_scanned": [
+      {
+        "tool": "pip-audit",
+        "target": "requirements.txt",
+        "reason": "requirements.txt not changed"
+      }
+    ]
+  },
+  "meta": {
+    "base": "5695cff",
+    "head": "02a3f68",
+    "generated_at": "2026-12-12T20:42:28+00:00"
+  },
+  "scanner_statuses": [
+    {
+      "name": "bandit",
+      "status": "ok",
+      "message": "scanned 2 file(s)"
+    },
+    {
+      "name": "pip-audit",
+      "status": "ok",
+      "message": "not run: requirements.txt not changed"
+    }
+  ],
+  "findings": [
+    {
+      "id": "SA-001",
+      "tool": "bandit",
+      "rule_id": "B105",
+      "title": "hardcoded password string",
+      "file": "tests/test_F01_login_sqli.py",
+      "line_start": 8,
+      "line_end": 11,
+      "severity": "low",
+      "confidence": "low",
+      "cwe": "CWE-259",
+      "message": "Possible hardcoded password: 'AdminPass!2026'",
+      "snippet": "\"identity\": \"' OR 1=1 --\",\n            \"password\": \"AdminPass!2026\",\n        },\n        follow_redirects=True,\n    )",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "likely_false_positive",
+      "evidence": "The finding is in test-only code; confirm it is not shipped in production.\nSeverity rationale: Context indicates the reported pattern is likely safe, so impact is rated low pending human confirmation.\nConfidence rationale: The contextual evidence supports a likely false-positive verdict, not a confirmed vulnerability.",
+      "stride": "Information Disclosure",
+      "status": "pending",
+      "stride_reason": "A hard-coded password or secret can expose protected data or access.",
+      "potential_impact": "Credentials may be recovered from source code and reused to access protected systems or data.",
+      "recommended_remediation": "Remove the literal secret, rotate it, and load secrets from environment variables or a secret manager.",
+      "context": "\n\ndef test_login_sql_injection_payload_does_not_authenticate(client):\n    response = client.post(\n        \"/login\",\n        data={\n            \"identity\": \"' OR 1=1 --\",\n            \"password\": \"AdminPass!2026\",\n        },\n        follow_redirects=True,\n    )"
+    },
+    {
+      "id": "SA-002",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_F01_login_sqli.py",
+      "line_start": 15,
+      "line_end": 15,
+      "severity": "low",
+      "confidence": "low",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "assert b\"Invalid credentials.\" in response.data\n    assert b\"Dashboard\" not in response.data",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "likely_false_positive",
+      "evidence": "The finding is in test-only code; confirm it is not shipped in production.\nSeverity rationale: Context indicates the reported pattern is likely safe, so impact is rated low pending human confirmation.\nConfidence rationale: The contextual evidence supports a likely false-positive verdict, not a confirmed vulnerability.",
+      "stride": "Unmapped",
+      "status": "pending",
+      "stride_reason": "No reliable STRIDE category can be assigned from the available finding evidence.",
+      "potential_impact": "The impact cannot be determined from the available evidence and requires human review.",
+      "recommended_remediation": "Have a reviewer inspect the source context and determine a weakness-specific remediation before release.",
+      "context": "            \"password\": \"AdminPass!2026\",\n        },\n        follow_redirects=True,\n    )\n\n    assert b\"Invalid credentials.\" in response.data\n    assert b\"Dashboard\" not in response.data\n\n\ndef test_login_with_valid_credentials_still_works(client):\n    response = client.post("
+    },
+    {
+      "id": "SA-003",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_F01_login_sqli.py",
+      "line_start": 16,
+      "line_end": 16,
+      "severity": "low",
+      "confidence": "low",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "assert b\"Invalid credentials.\" in response.data\n    assert b\"Dashboard\" not in response.data",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "likely_false_positive",
+      "evidence": "The finding is in test-only code; confirm it is not shipped in production.\nSeverity rationale: Context indicates the reported pattern is likely safe, so impact is rated low pending human confirmation.\nConfidence rationale: The contextual evidence supports a likely false-positive verdict, not a confirmed vulnerability.",
+      "stride": "Unmapped",
+      "status": "pending",
+      "stride_reason": "No reliable STRIDE category can be assigned from the available finding evidence.",
+      "potential_impact": "The impact cannot be determined from the available evidence and requires human review.",
+      "recommended_remediation": "Have a reviewer inspect the source context and determine a weakness-specific remediation before release.",
+      "context": "        },\n        follow_redirects=True,\n    )\n\n    assert b\"Invalid credentials.\" in response.data\n    assert b\"Dashboard\" not in response.data\n\n\ndef test_login_with_valid_credentials_still_works(client):\n    response = client.post(\n        \"/login\","
+    },
+    {
+      "id": "SA-004",
+      "tool": "bandit",
+      "rule_id": "B105",
+      "title": "hardcoded password string",
+      "file": "tests/test_F01_login_sqli.py",
+      "line_start": 22,
+      "line_end": 25,
+      "severity": "low",
+      "confidence": "low",
+      "cwe": "CWE-259",
+      "message": "Possible hardcoded password: 'AdminPass!2026'",
+      "snippet": "\"identity\": \"admin\",\n            \"password\": \"AdminPass!2026\",\n        },\n        follow_redirects=True,\n    )",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "likely_false_positive",
+      "evidence": "The finding is in test-only code; confirm it is not shipped in production.\nSeverity rationale: Context indicates the reported pattern is likely safe, so impact is rated low pending human confirmation.\nConfidence rationale: The contextual evidence supports a likely false-positive verdict, not a confirmed vulnerability.",
+      "stride": "Information Disclosure",
+      "status": "pending",
+      "stride_reason": "A hard-coded password or secret can expose protected data or access.",
+      "potential_impact": "Credentials may be recovered from source code and reused to access protected systems or data.",
+      "recommended_remediation": "Remove the literal secret, rotate it, and load secrets from environment variables or a secret manager.",
+      "context": "\n\ndef test_login_with_valid_credentials_still_works(client):\n    response = client.post(\n        \"/login\",\n        data={\n            \"identity\": \"admin\",\n            \"password\": \"AdminPass!2026\",\n        },\n        follow_redirects=True,\n    )"
+    },
+    {
+      "id": "SA-005",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_F01_login_sqli.py",
+      "line_start": 29,
+      "line_end": 29,
+      "severity": "low",
+      "confidence": "low",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "assert response.status_code == 200\n    assert response.request.path == \"/dashboard\"",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "likely_false_positive",
+      "evidence": "The finding is in test-only code; confirm it is not shipped in production.\nSeverity rationale: Context indicates the reported pattern is likely safe, so impact is rated low pending human confirmation.\nConfidence rationale: The contextual evidence supports a likely false-positive verdict, not a confirmed vulnerability.",
+      "stride": "Unmapped",
+      "status": "pending",
+      "stride_reason": "No reliable STRIDE category can be assigned from the available finding evidence.",
+      "potential_impact": "The impact cannot be determined from the available evidence and requires human review.",
+      "recommended_remediation": "Have a reviewer inspect the source context and determine a weakness-specific remediation before release.",
+      "context": "            \"password\": \"AdminPass!2026\",\n        },\n        follow_redirects=True,\n    )\n\n    assert response.status_code == 200\n    assert response.request.path == \"/dashboard\"\n    assert b\"Welcome!\" in response.data"
+    },
+    {
+      "id": "SA-006",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_F01_login_sqli.py",
+      "line_start": 30,
+      "line_end": 30,
+      "severity": "low",
+      "confidence": "low",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "assert response.status_code == 200\n    assert response.request.path == \"/dashboard\"\n    assert b\"Welcome!\" in response.data",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "likely_false_positive",
+      "evidence": "The finding is in test-only code; confirm it is not shipped in production.\nSeverity rationale: Context indicates the reported pattern is likely safe, so impact is rated low pending human confirmation.\nConfidence rationale: The contextual evidence supports a likely false-positive verdict, not a confirmed vulnerability.",
+      "stride": "Unmapped",
+      "status": "pending",
+      "stride_reason": "No reliable STRIDE category can be assigned from the available finding evidence.",
+      "potential_impact": "The impact cannot be determined from the available evidence and requires human review.",
+      "recommended_remediation": "Have a reviewer inspect the source context and determine a weakness-specific remediation before release.",
+      "context": "        },\n        follow_redirects=True,\n    )\n\n    assert response.status_code == 200\n    assert response.request.path == \"/dashboard\"\n    assert b\"Welcome!\" in response.data"
+    },
+    {
+      "id": "SA-007",
+      "tool": "bandit",
+      "rule_id": "B101",
+      "title": "assert used",
+      "file": "tests/test_F01_login_sqli.py",
+      "line_start": 31,
+      "line_end": 31,
+      "severity": "low",
+      "confidence": "low",
+      "cwe": "CWE-703",
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "snippet": "assert response.request.path == \"/dashboard\"\n    assert b\"Welcome!\" in response.data",
+      "sources": [
+        "bandit"
+      ],
+      "verdict": "likely_false_positive",
+      "evidence": "The finding is in test-only code; confirm it is not shipped in production.\nSeverity rationale: Context indicates the reported pattern is likely safe, so impact is rated low pending human confirmation.\nConfidence rationale: The contextual evidence supports a likely false-positive verdict, not a confirmed vulnerability.",
+      "stride": "Unmapped",
+      "status": "pending",
+      "stride_reason": "No reliable STRIDE category can be assigned from the available finding evidence.",
+      "potential_impact": "The impact cannot be determined from the available evidence and requires human review.",
+      "recommended_remediation": "Have a reviewer inspect the source context and determine a weakness-specific remediation before release.",
+      "context": "        follow_redirects=True,\n    )\n\n    assert response.status_code == 200\n    assert response.request.path == \"/dashboard\"\n    assert b\"Welcome!\" in response.data"
+    }
+  ]
+}
