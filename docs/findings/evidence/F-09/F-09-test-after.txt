@@ -1,9 +1,16 @@
-# F-09 after-fix evidence — previous isolated implementation (superseded)
+# F-09 combined after-fix test evidence
 
-GitHub Actions run [#49137099955](https://github.com/noureldinehab99-svg/cyberrange-security-review/actions/runs/49137099955) for the earlier SQL-parameterization-only commit `e41fede92a2e786bd96aa01369c20f83b8b7a94c`.
+GitHub Actions [run #49144554914](https://github.com/noureldinehab99-svg/cyberrange-security-review/actions/runs/49144554914) for the integrated PR #26 head `f474f34c3a95b7a673d2ac3f2865e2d33e53b59f`, based on F-08 branch commit `f5f0423d3f67795e5a2973e427fe43bb71bba640`.
 
 Command: `pytest -q`
 
-Result: **186 passed in 55.62s**.
+Result: **192 passed in 56.34s**.
 
-**Important:** this earlier run did not include F-08's static-template rendering in the Search route. It proves the SQL parameterization, input-length limit, and result cap on that intermediate branch only. It is not final acceptance evidence for the combined implementation. The combined PR #26 now uses the F-08 static template and adds an escaping regression test; replace this file with the latest current-PR-head result after GitHub Actions passes.
+This run includes:
+- F-08's static Jinja template rendering and output-escaping regression tests.
+- F-09's parameterized SQL, ordinary search, input-length bound, and 100-result cap tests.
+- F-09's combined rendering test, which verifies both the user-controlled query value and result title are HTML-escaped.
+
+The associated Security Review Agent workflow [#49144554979](https://github.com/noureldinehab99-svg/cyberrange-security-review/actions/runs/49144554979) also completed successfully.
+
+The PR is not merged. PR #26 is currently based on `fix/F-08-output-rendering`; after PR #25 is merged, retarget PR #26 to `main` and rerun the full suite before merging.
