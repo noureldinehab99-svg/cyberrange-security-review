@@ -6,11 +6,13 @@ Command: `pytest -q`
 
 Result: **192 passed in 56.34s**.
 
-This run includes:
-- F-08's static Jinja template rendering and output-escaping regression tests.
-- F-09's parameterized SQL, ordinary search, input-length bound, and 100-result cap tests.
-- F-09's combined rendering test, which verifies both the user-controlled query value and result title are HTML-escaped.
+The run includes F-08 static-template/output-escaping tests plus the integrated F-09 Search tests for:
+- Boolean SQL injection payload handling.
+- Ordinary search behavior.
+- 100-character input limit.
+- 100-result cap.
+- HTML escaping of the user-controlled query and result title.
 
 The associated Security Review Agent workflow [#49144554979](https://github.com/noureldinehab99-svg/cyberrange-security-review/actions/runs/49144554979) also completed successfully.
 
-The PR is not merged. PR #26 is currently based on `fix/F-08-output-rendering`; after PR #25 is merged, retarget PR #26 to `main` and rerun the full suite before merging.
+PR #26 remains unmerged. It currently targets `fix/F-08-output-rendering`; after PR #25 merges, retarget PR #26 to `main` and rerun the full suite before merging.
